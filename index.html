@@ -46,13 +46,13 @@
       gap: 10px;
     }
 
-    /* Toast message box (no alert/confirm) */
+    /* Toast notification (no alert/confirm) */
     .toast {
       position: fixed;
       top: 14px;
       left: 50%;
       transform: translate(-50%, -16px);
-      z-index: 50;
+      z-index: 60;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.18s ease, transform 0.18s ease;
@@ -153,6 +153,15 @@
       font-weight: 900;
     }
 
+    .btn-sync {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
     /* Hero Summary */
     .hero {
       background: linear-gradient(155deg, #102036 0%, #0b1322 65%, #091819 100%);
@@ -217,43 +226,6 @@
       font-weight: 900;
     }
 
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .metric {
-      background: rgba(2, 6, 23, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 13px;
-      padding: 10px 11px;
-      min-width: 0;
-    }
-
-    .metric-lbl {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .metric-val {
-      font-size: 21px;
-      font-weight: 900;
-      color: #ffffff;
-      margin-top: 2px;
-      line-height: 1.15;
-    }
-
-    .metric-sub {
-      font-size: 11px;
-      color: #cbd5e1;
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .angle-box {
       background: rgba(2, 6, 23, 0.85);
       border: 1px solid rgba(34, 197, 94, 0.35);
@@ -281,7 +253,44 @@
       line-height: 1.2;
     }
 
-    /* Compass */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .metric {
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 13px;
+      padding: 10px 11px;
+      min-width: 0;
+    }
+
+    .metric-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .metric-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-top: 2px;
+      line-height: 1.15;
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Section Headers */
     .section-head {
       display: flex;
       justify-content: space-between;
@@ -302,10 +311,11 @@
       color: var(--muted);
     }
 
+    /* Compass */
     .compass-wrap {
       position: relative;
       width: 100%;
-      max-width: 288px;
+      max-width: 292px;
       aspect-ratio: 1 / 1;
       margin: 0 auto;
       touch-action: none;
@@ -331,6 +341,28 @@
       font-size: 16px;
       font-weight: 900;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip-btn {
+      padding: 6px 8px;
+      font-size: 11px;
+      border-radius: 9px;
+      background: #080e1a;
+      color: #cbd5e1;
+      min-width: 36px;
+    }
+
+    .chip-btn.active {
+      background: var(--sky);
+      color: #041524;
+      border-color: #7dd3fc;
+      font-weight: 900;
     }
 
     .quad-grid {
@@ -385,6 +417,10 @@
       font-size: 11px;
       color: var(--muted);
       font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
 
     .stepper {
@@ -443,6 +479,85 @@
       font-weight: 900;
     }
 
+    /* Wind Table Lookup */
+    .table-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .flag-warn {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-weight: 800;
+    }
+
+    .lookup-readout {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #080e1a;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+
+    .tbl-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #070d18;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .wind-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      min-width: 480px;
+    }
+
+    .wind-tbl th,
+    .wind-tbl td {
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 5px 4px;
+      text-align: center;
+    }
+
+    .wind-tbl th {
+      background: #101b2e;
+      color: #cbd5e1;
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .wind-tbl tr.active-row td {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      font-weight: 900;
+    }
+
+    .wind-tbl td.flagged-cell {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+      box-shadow: inset 0 0 0 1px #f59e0b;
+      font-weight: 900;
+    }
+
     /* Calculation Steps */
     .steps-list {
       display: flex;
@@ -474,86 +589,6 @@
       word-break: break-word;
     }
 
-    /* Wind Table Lookup Panel */
-    .table-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .flag-warn {
-      color: #fbbf24;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      border-radius: 999px;
-      padding: 3px 8px;
-      font-weight: 800;
-    }
-
-    .tbl-scroll {
-      width: 100%;
-      overflow-x: auto;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #070d18;
-    }
-
-    .wind-tbl {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 11px;
-      min-width: 520px;
-    }
-
-    .wind-tbl th,
-    .wind-tbl td {
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      padding: 4px 3px;
-      text-align: center;
-    }
-
-    .wind-tbl th {
-      background: #101b2e;
-      color: #cbd5e1;
-      font-weight: 800;
-      position: sticky;
-      top: 0;
-    }
-
-    .wind-tbl td.active-row {
-      background: rgba(56, 189, 248, 0.18);
-      color: #7dd3fc;
-      font-weight: 900;
-    }
-
-    .wind-tbl td.flagged-cell {
-      background: rgba(245, 158, 11, 0.22);
-      box-shadow: inset 0 0 0 1px #f59e0b;
-    }
-
-    .cell-in {
-      width: 46px;
-      height: 26px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: inherit;
-      font-size: 11px;
-      font-weight: 800;
-      text-align: center;
-      padding: 0;
-    }
-
-    .cell-in:focus {
-      border-color: var(--sky);
-      background: #0f172a;
-      outline: none;
-    }
-
     @media (max-width: 390px) {
       .inputs-grid {
         grid-template-columns: 1fr;
@@ -572,7 +607,7 @@
     <header class="topbar">
       <div>
         <h1 class="brand-title">PangyaX 0-90-0</h1>
-        <div class="brand-sub">ระบบลม 0-90-0 · NW/NE/SW/SE · ลาย 186</div>
+        <div class="brand-sub">xPangYa 9.45 Manual Workflow · ไม่เดา PB</div>
       </div>
       <div class="top-actions">
         <button type="button" class="btn-load" onclick="loadCase236()">โหลดเคส 236.12</button>
@@ -598,8 +633,8 @@
 
       <div class="angle-box">
         <div class="angle-head">
-          <span style="color:#7dd3fc;font-weight:800;">องศามือถือ = |PB| / Line_186 / 10</span>
-          <span id="outAngleShort" style="color:#fbbf24;font-weight:900;">0.00 / .00</span>
+          <span style="color:#7dd3fc;font-weight:800;">Mobile Angle = |PB| / Line_186 / 10</span>
+          <span id="outAngleShort" style="color:#fbbf24;font-weight:900;">ปัด 0.00 · ตัด .00</span>
         </div>
         <div id="outAngleFull" class="angle-full">0</div>
       </div>
@@ -616,74 +651,97 @@
           <div id="outCalSub" class="metric-sub">Cal 0.0 / 0y</div>
         </div>
         <div class="metric">
-          <div class="metric-lbl">W·sin (ลมขวาง)</div>
+          <div class="metric-lbl">W-sin (ลมขวาง)</div>
           <div id="outSin" class="metric-val" style="color:#4ade80;">0.00</div>
           <div id="outSinDir" class="metric-sub">ล็อกตามจตุภาค</div>
         </div>
         <div class="metric">
-          <div class="metric-lbl">W·cos (ลมส่ง/ต้าน)</div>
+          <div class="metric-lbl">W-cos (ลมส่ง/ต้าน)</div>
           <div id="outCos" class="metric-val" style="color:#fbbf24;">0.00</div>
           <div id="outCosDir" class="metric-sub">ล็อกตามจตุภาค</div>
         </div>
-        <div class="metric">
-          <div class="metric-lbl">ตารางลม 0–85°</div>
-          <div id="outTblVal" class="metric-val" style="color:#7dd3fc;">0.00</div>
-          <div id="outTblMeta" class="metric-sub">โหมด: ใกล้สุด</div>
-        </div>
-        <div class="metric">
-          <div class="metric-lbl">ชดเชย Caliper</div>
-          <div id="outCalOffset" class="metric-val" style="color:#fde68a;">+0.0y</div>
-          <div class="metric-sub">รวมใน Caliper แล้ว</div>
-        </div>
-      </div>
-    </section>
-        <div class="field full">
-          <label for="clubMax">ไม้ตั้งต้น (Club Max 1W y)</label>
-          <div class="stepper">
-            <button type="button" class="step-btn" onclick="stepVal('clubMax', -1)">-</button>
-            <input id="clubMax" type="number" step="1" min="0" oninput="onFieldInput()" />
-            <button type="button" class="step-btn" onclick="stepVal('clubMax', 1)">+</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="clubWood">หัวไม้ตารางลม</label>
-          <div class="seg-row" role="group" aria-label="หัวไม้ตารางลม">
-            <button id="wood1w" type="button" class="seg-btn active" onclick="setWood('1w')">1w</button>
-            <button id="wood2w" type="button" class="seg-btn" onclick="setWood('2w')">2w</button>
-            <button id="wood3w" type="button" class="seg-btn" onclick="setWood('3w')">3w</button>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="calOffset">ชดเชย Caliper (±y)</label>
-          <div class="stepper">
-            <button type="button" class="step-btn" onclick="stepVal('calOffset', -0.5)">-</button>
-            <input id="calOffset" type="number" step="0.1" oninput="onFieldInput()" />
-            <button type="button" class="step-btn" onclick="stepVal('calOffset', 0.5)">+</button>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- 4b. Embedded 0-85 Wind Lookup Table (Inline Editable) -->
+    <!-- 3. Interactive 0-90-0 Wind Compass Dial -->
     <section class="card tabular">
       <div class="section-head">
         <div>
-          <h2 class="section-title">ตารางลม 0–85° (1w / 2w / 3w · ลม 1–9)</h2>
-          <div class="section-hint">แก้ค่าในช่องได้ทันที · บันทึกลง localStorage</div>
+          <h2 class="section-title">เข็มทิศลม 0–90–0</h2>
+          <div class="section-hint">0 บน/ล่าง · 90 ซ้าย/ขวา · แตะหรือลากเพื่อตั้งมุม</div>
         </div>
-        <div class="seg-mini" role="group" aria-label="โหมดเทียบตารางลม">
+        <span id="quadBadge" class="badge">NW (ส่ง·ซ้าย)</span>
+      </div>
+
+      <div class="compass-wrap">
+        <svg id="compassSvg" class="compass-svg" viewBox="0 0 320 320" aria-label="เข็มทิศลม 0-90-0">
+          <circle cx="160" cy="160" r="154" fill="#e2e8f0" stroke="#0f172a" stroke-width="3" />
+          <circle cx="160" cy="160" r="115" fill="#0b1322" stroke="#334155" stroke-width="2" />
+          <circle cx="160" cy="160" r="78" fill="none" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="4 4" />
+          <circle cx="160" cy="160" r="44" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+          <line x1="160" y1="6" x2="160" y2="314" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 5" />
+          <line x1="6" y1="160" x2="314" y2="160" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 5" />
+          <g id="compassTicks"></g>
+          <g id="compassNeedle" transform="rotate(0 160 160)">
+            <polygon points="160,26 171,168 160,152 149,168" fill="#38bdf8" stroke="#0f172a" stroke-width="2" />
+            <circle cx="160" cy="160" r="8" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+          </g>
+          <text id="svgWindVal" x="160" y="154" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="900">0</text>
+          <text id="svgAngleVal" x="160" y="176" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="800">0.00°</text>
+        </svg>
+        <div id="windSpeedBadge" class="wind-pill">0m</div>
+      </div>
+
+      <div id="angleChips" class="chips-row" role="group" aria-label="ปุ่มลัดองศา 0-90"></div>
+
+      <div class="quad-grid" role="group" aria-label="ล็อกจตุภาค">
+        <button id="qNW" type="button" class="quad-btn active" onclick="setQuadrant('NW')">
+          <span>↖ NW</span>
+          <span style="font-size:10px;opacity:0.85;">ส่ง - · ซ้าย -</span>
+        </button>
+        <button id="qNE" type="button" class="quad-btn" onclick="setQuadrant('NE')">
+          <span>↗ NE</span>
+          <span style="font-size:10px;opacity:0.85;">ส่ง + · ขวา +</span>
+        </button>
+        <button id="qSW" type="button" class="quad-btn" onclick="setQuadrant('SW')">
+          <span>↙ SW</span>
+          <span style="font-size:10px;opacity:0.85;">ต้าน - · ซ้าย -</span>
+        </button>
+        <button id="qSE" type="button" class="quad-btn" onclick="setQuadrant('SE')">
+          <span>↘ SE</span>
+          <span style="font-size:10px;opacity:0.85;">ต้าน + · ขวา +</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. Wind Calculation Mode Toggle & Lookup Table -->
+    <section class="card tabular">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">โหมดคำนวณลม</h2>
+          <div class="section-hint">เลือกตารางลม 0–85° หรือสูตรตรีโกณ 0–90–0</div>
+        </div>
+        <div class="seg-mini" role="group" aria-label="โหมดคำนวณลม">
+          <button id="windModeTable" type="button" class="active" onclick="setWindMode('table')">ตารางลม 0-85°</button>
+          <button id="windModeFormula" type="button" onclick="setWindMode('formula')">สูตร 0-90-0</button>
+        </div>
+      </div>
+
+      <div class="table-meta">
+        <span class="flag-warn">หมายเหตุตาราง: 30° / 3w / ลม 5 = 2.24</span>
+        <div class="seg-mini" role="group" aria-label="โหมดเทียบตาราง">
           <button id="tblSnap" type="button" class="active" onclick="setTableMode('snap')">Snap</button>
           <button id="tblLerp" type="button" onclick="setTableMode('lerp')">Lerp</button>
         </div>
       </div>
-      <div class="table-meta">
-        <span id="tblFlagNote" class="flag-warn">จุดต้องตรวจ: 30° / 3w / ลม 5 = 2.24</span>
-        <button type="button" class="btn-load" style="padding:5px 9px;font-size:11px;" onclick="restoreDefaultTable()">คืนค่าตารางเดิม</button>
+
+      <div class="lookup-readout">
+        <span style="color:#94a3b8;">ค่าอ้างอิงตาราง:</span>
+        <strong id="lookupSummary" style="color:#7dd3fc;">1w · 0° · ลม 0 → 0.00</strong>
       </div>
+
       <div class="tbl-scroll">
-        <table class="wind-tbl" aria-label="ตารางค่าชดเชยลม">
+        <table class="wind-tbl" aria-label="ตารางลม 0-85">
           <thead>
             <tr>
               <th>องศา</th>
@@ -696,10 +754,113 @@
       </div>
     </section>
 
-    <!-- 5. Visible Calculation Steps -->
+    <!-- 5. Shot Parameters & Manual Inputs -->
     <section class="card tabular">
       <div class="section-head">
-        <h2 class="section-title">ลำดับการคำนวณ (เปิดเผยทุกขั้น)</h2>
+        <h2 class="section-title">พารามิเตอร์การตี</h2>
+        <span class="section-hint">PB กรอกตรงตาม xPangYa 9.45</span>
+      </div>
+
+      <div class="seg-row" role="group" aria-label="PS">
+        <button id="ps0" type="button" class="seg-btn active" onclick="setPS(0)">No PS</button>
+        <button id="ps1" type="button" class="seg-btn" onclick="setPS(1)">1PS (+10y)</button>
+        <button id="ps2" type="button" class="seg-btn" onclick="setPS(2)">2PS (+20y)</button>
+      </div>
+
+      <div class="seg-row" role="group" aria-label="Shot Type">
+        <button id="shotDunk" type="button" class="seg-btn active" onclick="setShot('dunk')">Dunk</button>
+        <button id="shotToma" type="button" class="seg-btn" onclick="setShot('toma')">Toma</button>
+        <button id="shotBS" type="button" class="seg-btn" onclick="setShot('bs')">BS</button>
+      </div>
+
+      <div class="seg-row" role="group" aria-label="Club">
+        <button id="wood1w" type="button" class="seg-btn active" onclick="setWood('1w')">1W</button>
+        <button id="wood2w" type="button" class="seg-btn" onclick="setWood('2w')">2W</button>
+        <button id="wood3w" type="button" class="seg-btn" onclick="setWood('3w')">3W</button>
+      </div>
+
+      <div class="inputs-grid">
+        <div class="field">
+          <label for="distance">ระยะหลุม (Distance y)</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepVal('distance', -1)">-</button>
+            <input id="distance" type="number" step="0.01" min="0" oninput="onFieldInput()" />
+            <button type="button" class="step-btn" onclick="stepVal('distance', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="elevation">ความสูง (Elevation m)</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepVal('elevation', -0.5)">-</button>
+            <input id="elevation" type="number" step="0.1" oninput="onFieldInput()" />
+            <button type="button" class="step-btn" onclick="stepVal('elevation', 0.5)">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="wind">แรงลม (Wind m)</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepVal('wind', -1)">-</button>
+            <input id="wind" type="number" step="1" min="0" oninput="onFieldInput()" />
+            <button type="button" class="step-btn" onclick="stepVal('wind', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="angle">องศาลม (0–90)</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepVal('angle', -1)">-</button>
+            <input id="angle" type="number" step="0.01" min="0" max="90" oninput="onFieldInput()" />
+            <button type="button" class="step-btn" onclick="stepVal('angle', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pb">PB (+/-) กรอกตรง</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepVal('pb', -0.5)">-</button>
+            <input id="pb" type="number" step="0.01" oninput="onFieldInput()" />
+            <button type="button" class="step-btn" onclick="stepVal('pb', 0.5)">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="spin">สปิน (Spin)</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepVal('spin', -1)">-</button>
+            <input id="spin" type="number" step="1" oninput="onFieldInput()" />
+            <button type="button" class="step-btn" onclick="stepVal('spin', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="clubMax">ไม้ตั้งต้น (Club Max y)</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepVal('clubMax', -1)">-</button>
+            <input id="clubMax" type="number" step="1" min="0" oninput="onFieldInput()" />
+            <button type="button" class="step-btn" onclick="stepVal('clubMax', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="calOffset">
+            <span>ชดเชย Caliper (±y)</span>
+            <button type="button" class="btn-sync" onclick="sync2703()">Sync 270.3</button>
+          </label>
+          <div class="stepper">
+            <button type="button" class="step-btn" onclick="stepVal('calOffset', -0.5)">-</button>
+            <input id="calOffset" type="number" step="0.1" oninput="onFieldInput()" />
+            <button type="button" class="step-btn" onclick="stepVal('calOffset', 0.5)">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Transparent Step-by-Step Calculation Breakdown -->
+    <section class="card tabular">
+      <div class="section-head">
+        <h2 class="section-title">ลำดับการคำนวณ (ขั้น 1–6)</h2>
         <span id="stepModeTag" class="section-hint">โหมด: ตัด 3</span>
       </div>
       <div class="steps-list">
@@ -708,15 +869,15 @@
           <span id="st1" class="step-res">0</span>
         </div>
         <div class="step-item">
-          <span class="step-expr">2. W·sin = signX × Wind × sin(θ)</span>
+          <span class="step-expr">2. W-sin (ลมขวาง)</span>
           <span id="st2" class="step-res">0.00</span>
         </div>
         <div class="step-item">
-          <span class="step-expr">3. W·cos = signY × Wind × cos(θ)</span>
+          <span class="step-expr">3. W-cos (ลมส่ง/ต้าน)</span>
           <span id="st3" class="step-res">0.00</span>
         </div>
         <div class="step-item">
-          <span class="step-expr">4. Caliper = Dist + Elev×3 + W·cos×2.46 + SpinAdj + ShotAdj</span>
+          <span class="step-expr">4. Caliper = Dist + Elev×3 + WindAdj + SpinAdj + ShotAdj + Offset</span>
           <span id="st4" class="step-res">0.0y</span>
         </div>
         <div class="step-item">
@@ -727,21 +888,17 @@
           <span class="step-expr">6. Mobile Angle = |PB| ÷ Line_186 ÷ 10</span>
           <span id="st6" class="step-res">0</span>
         </div>
-        <div class="step-item">
-          <span class="step-expr">7. Table Lookup (0–85°)</span>
-          <span id="st7" class="step-res">0.00</span>
-        </div>
       </div>
     </section>
   </main>
 
   <script>
-    const STORAGE_KEY = 'pangyax_0900_clean_v1';
-    const TABLE_STORAGE_KEY = 'pangyax_wind_table_085_v1';
-    const WIND_DEGS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85];
+    const STORAGE_KEY = 'pangyax_0900_manual_v1';
+    const CHIP_DEGS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90];
+    const TABLE_DEGS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85];
 
-    // Reference 0-85 lookup table (1w, 2w, 3w, winds 1..9); 30/3w/5 keeps 2.24 flagged for manual override.
-    const DEFAULT_WIND_TABLE = {
+    // Embedded 0-85° wind lookup table (1w, 2w, 3w; wind 1-9). 30°/3w/wind5 keeps 2.24 as noted.
+    const WIND_TABLE = {
       85: { '1w': [0.07,0.14,0.21,0.28,0.35,0.42,0.49,0.56,0.63], '2w': [0.08,0.16,0.23,0.31,0.39,0.47,0.55,0.62,0.71], '3w': [0.09,0.17,0.26,0.34,0.42,0.51,0.60,0.68,0.77] },
       80: { '1w': [0.14,0.28,0.42,0.55,0.70,0.83,0.97,1.11,1.25], '2w': [0.16,0.31,0.47,0.62,0.78,0.94,1.09,1.25,1.40], '3w': [0.17,0.34,0.51,0.68,0.85,1.02,1.19,1.36,1.53] },
       75: { '1w': [0.21,0.41,0.62,0.83,1.03,1.24,1.45,1.66,1.86], '2w': [0.23,0.46,0.70,0.93,1.16,1.40,1.63,1.86,2.10], '3w': [0.25,0.51,0.76,1.01,1.27,1.52,1.77,2.03,2.28] },
@@ -762,44 +919,13 @@
       0:  { '1w': [0.80,1.60,2.40,3.20,4.00,4.80,5.60,6.40,7.20], '2w': [0.90,1.80,2.70,3.60,4.50,5.40,6.30,7.20,8.10], '3w': [0.98,1.96,2.94,3.92,4.90,5.88,6.86,7.82,8.82] }
     };
 
-    function cloneTable(src) {
-      const out = {};
-      WIND_DEGS.forEach((d) => {
-        out[d] = {
-          '1w': [...src[d]['1w']],
-          '2w': [...src[d]['2w']],
-          '3w': [...src[d]['3w']]
-        };
-      });
-      return out;
-    }
+    const QUAD_MAP = {
+      NW: { signX: -1, signY: 1,  label: 'NW (ส่ง·ซ้าย)' },
+      NE: { signX: 1,  signY: 1,  label: 'NE (ส่ง·ขวา)' },
+      SW: { signX: -1, signY: -1, label: 'SW (ต้าน·ซ้าย)' },
+      SE: { signX: 1,  signY: -1, label: 'SE (ต้าน·ขวา)' }
+    };
 
-    function loadWindTable() {
-      try {
-        const raw = localStorage.getItem(TABLE_STORAGE_KEY);
-        if (!raw) return cloneTable(DEFAULT_WIND_TABLE);
-        const parsed = JSON.parse(raw);
-        const out = cloneTable(DEFAULT_WIND_TABLE);
-        WIND_DEGS.forEach((d) => {
-          ['1w', '2w', '3w'].forEach((w) => {
-            if (Array.isArray(parsed?.[d]?.[w]) && parsed[d][w].length === 9) {
-              out[d][w] = parsed[d][w].map((v, i) => toNum(v, DEFAULT_WIND_TABLE[d][w][i]));
-            }
-          });
-        });
-        return out;
-      } catch (_) {
-        return cloneTable(DEFAULT_WIND_TABLE);
-      }
-    }
-
-    function saveWindTable() {
-      try {
-        localStorage.setItem(TABLE_STORAGE_KEY, JSON.stringify(windTable));
-      } catch (_) {}
-    }
-
-    // Strict 0 state for รีเซ็ต
     const ZERO_STATE = {
       distance: 0,
       elevation: 0,
@@ -810,6 +936,7 @@
       clubMax: 0,
       calOffset: 0,
       wood: '1w',
+      windMode: 'table',
       tableMode: 'snap',
       ps: 0,
       shot: 'dunk',
@@ -817,7 +944,6 @@
       trunc3: true
     };
 
-    // Reference case: 236.12y, elev 5.80, wind 6, 338.96° (0-90-0 equivalent: NW 21.04°), PB -8.74, spin 10, clubMax 274
     const CASE_236 = {
       distance: 236.12,
       elevation: 5.8,
@@ -828,25 +954,13 @@
       clubMax: 274,
       calOffset: 0,
       wood: '1w',
+      windMode: 'table',
       tableMode: 'snap',
       ps: 0,
       shot: 'dunk',
       quadrant: 'NW',
       trunc3: true
     };
-
-    // Explicit sign locks for NW / NE / SW / SE
-    const QUAD_MAP = {
-      NW: { signX: -1, signY: 1,  label: 'NW (ส่ง·ซ้าย)' },
-      NE: { signX: 1,  signY: 1,  label: 'NE (ส่ง·ขวา)' },
-      SW: { signX: -1, signY: -1, label: 'SW (ต้าน·ซ้าย)' },
-      SE: { signX: 1,  signY: -1, label: 'SE (ต้าน·ขวา)' }
-    };
-
-    let windTable = loadWindTable();
-    let state = loadState();
-    let isDragging = false;
-    let toastTimer = null;
 
     function toNum(v, fallback = 0) {
       const n = Number(v);
@@ -863,22 +977,23 @@
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return { ...CASE_236 };
-        const parsed = JSON.parse(raw);
+        const p = JSON.parse(raw);
         return {
-          distance: toNum(parsed.distance, 0),
-          elevation: toNum(parsed.elevation, 0),
-          wind: Math.max(0, toNum(parsed.wind, 0)),
-          angle: Math.min(90, Math.max(0, toNum(parsed.angle, 0))),
-          pb: toNum(parsed.pb, 0),
-          spin: toNum(parsed.spin, 0),
-          clubMax: Math.max(0, toNum(parsed.clubMax, 0)),
-          calOffset: toNum(parsed.calOffset, 0),
-          wood: ['1w', '2w', '3w'].includes(parsed.wood) ? parsed.wood : '1w',
-          tableMode: parsed.tableMode === 'lerp' ? 'lerp' : 'snap',
-          ps: [0, 1, 2].includes(parsed.ps) ? parsed.ps : 0,
-          shot: ['dunk', 'toma', 'bs'].includes(parsed.shot) ? parsed.shot : 'dunk',
-          quadrant: QUAD_MAP[parsed.quadrant] ? parsed.quadrant : 'NW',
-          trunc3: parsed.trunc3 !== false
+          distance: Math.max(0, toNum(p.distance, 0)),
+          elevation: toNum(p.elevation, 0),
+          wind: Math.max(0, toNum(p.wind, 0)),
+          angle: Math.min(90, Math.max(0, toNum(p.angle, 0))),
+          pb: toNum(p.pb, 0),
+          spin: toNum(p.spin, 0),
+          clubMax: Math.max(0, toNum(p.clubMax, 0)),
+          calOffset: toNum(p.calOffset, 0),
+          wood: ['1w', '2w', '3w'].includes(p.wood) ? p.wood : '1w',
+          windMode: p.windMode === 'formula' ? 'formula' : 'table',
+          tableMode: p.tableMode === 'lerp' ? 'lerp' : 'snap',
+          ps: [0, 1, 2].includes(p.ps) ? p.ps : 0,
+          shot: ['dunk', 'toma', 'bs'].includes(p.shot) ? p.shot : 'dunk',
+          quadrant: QUAD_MAP[p.quadrant] ? p.quadrant : 'NW',
+          trunc3: p.trunc3 !== false
         };
       } catch (_) {
         return { ...CASE_236 };
@@ -891,7 +1006,18 @@
       } catch (_) {}
     }
 
-    function buildTicks() {
+    let state = loadState();
+    let isDragging = false;
+    let toastTimer = null;
+
+    function buildChips() {
+      const wrap = document.getElementById('angleChips');
+      wrap.innerHTML = CHIP_DEGS.map((d) =>
+        `<button type="button" class="chip-btn" data-chip="${d}" onclick="setAngleChip(${d})">${d}°</button>`
+      ).join('');
+    }
+
+    function buildCompassTicks() {
       const g = document.getElementById('compassTicks');
       const cx = 160, cy = 160, rOuter = 150, rLabel = 133;
       const out = [];
@@ -915,127 +1041,81 @@
       g.innerHTML = out.join('');
     }
 
-    function syncControls() {
-      ['distance', 'elevation', 'wind', 'angle', 'pb', 'spin', 'clubMax', 'calOffset'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.value = String(state[id]);
-      });
-
-      ['1w', '2w', '3w'].forEach((w) => {
-        document.getElementById('wood' + w).classList.toggle('active', state.wood === w);
-      });
-
-      document.getElementById('tblSnap').classList.toggle('active', state.tableMode === 'snap');
-      document.getElementById('tblLerp').classList.toggle('active', state.tableMode === 'lerp');
-
-      ['NW', 'NE', 'SW', 'SE'].forEach((q) => {
-        document.getElementById('q' + q).classList.toggle('active', state.quadrant === q);
-      });
-
-      [0, 1, 2].forEach((p) => {
-        document.getElementById('ps' + p).classList.toggle('active', state.ps === p);
-      });
-
-      ['dunk', 'toma', 'bs'].forEach((s) => {
-        const key = s === 'dunk' ? 'shotDunk' : s === 'toma' ? 'shotToma' : 'shotBS';
-        document.getElementById(key).classList.toggle('active', state.shot === s);
-      });
-
-      document.getElementById('modeTrunc').classList.toggle('active', state.trunc3);
-      document.getElementById('modeExact').classList.toggle('active', !state.trunc3);
-    }
-
-    function getWindRowValue(degKey, wood, windVal) {
-      const row = windTable[degKey]?.[wood] || DEFAULT_WIND_TABLE[degKey][wood];
-      if (windVal <= 0) return 0;
-      if (windVal <= 1) return row[0] * windVal;
-      if (windVal >= 9) return (row[8] / 9) * windVal;
-
-      const lo = Math.floor(windVal);
-      const hi = Math.ceil(windVal);
-      const vLo = row[Math.max(1, lo) - 1];
-      const vHi = row[Math.min(9, hi) - 1];
-      if (state.tableMode === 'snap' || lo === hi) {
-        return row[Math.min(9, Math.max(1, Math.round(windVal))) - 1];
-      }
-      return vLo + (vHi - vLo) * (windVal - lo);
-    }
-
-    function lookupWindTable(angle, wood, windVal) {
-      const clampedDeg = Math.min(85, Math.max(0, angle));
-      let snapDeg = 0;
-      let bestDiff = Infinity;
-      WIND_DEGS.forEach((d) => {
-        const diff = Math.abs(d - clampedDeg);
-        if (diff < bestDiff) {
-          bestDiff = diff;
-          snapDeg = d;
-        }
-      });
-
-      if (state.tableMode === 'snap' || clampedDeg === snapDeg) {
-        return { value: getWindRowValue(snapDeg, wood, windVal), snapDeg, label: `${snapDeg}°` };
-      }
-
-      let loDeg = 0;
-      let hiDeg = 85;
-      for (let i = 0; i < WIND_DEGS.length - 1; i++) {
-        if (clampedDeg >= WIND_DEGS[i] && clampedDeg <= WIND_DEGS[i + 1]) {
-          loDeg = WIND_DEGS[i];
-          hiDeg = WIND_DEGS[i + 1];
-          break;
-        }
-      }
-      const vLo = getWindRowValue(loDeg, wood, windVal);
-      const vHi = getWindRowValue(hiDeg, wood, windVal);
-      const t = hiDeg === loDeg ? 0 : (clampedDeg - loDeg) / (hiDeg - loDeg);
-      return { value: vLo + (vHi - vLo) * t, snapDeg, label: `${loDeg}–${hiDeg}°` };
-    }
-
-    function buildWindTableUI() {
+    function buildWindTable() {
       const tbody = document.getElementById('windTableBody');
       const rows = [];
-      WIND_DEGS.forEach((deg) => {
+      TABLE_DEGS.forEach((deg) => {
         ['1w', '2w', '3w'].forEach((wood, wIdx) => {
-          const vals = windTable[deg][wood];
-          const cells = vals.map((val, cIdx) => {
-            const windNum = cIdx + 1;
-            const isFlagged = deg === 30 && wood === '3w' && windNum === 5;
-            return `<td class="${isFlagged ? 'flagged-cell' : ''}"><input class="cell-in" type="number" step="0.01" value="${val.toFixed(2)}" data-deg="${deg}" data-wood="${wood}" data-idx="${cIdx}" onchange="onTableCellChange(this)" /></td>`;
+          const vals = WIND_TABLE[deg][wood];
+          const cells = vals.map((v, cIdx) => {
+            const flagged = deg === 30 && wood === '3w' && cIdx === 4;
+            return `<td class="${flagged ? 'flagged-cell' : ''}">${v.toFixed(2)}</td>`;
           }).join('');
-          const degCell = wIdx === 0 ? `<td rowspan="3" data-deg-group="${deg}" style="font-weight:900;background:#0d1729;">${deg}°</td>` : '';
+          const degCell = wIdx === 0 ? `<td rowspan="3" style="font-weight:900;background:#0d1729;">${deg}°</td>` : '';
           rows.push(`<tr data-row="${deg}-${wood}">${degCell}<td style="font-weight:800;color:#94a3b8;">${wood}</td>${cells}</tr>`);
         });
       });
       tbody.innerHTML = rows.join('');
     }
 
-    function onTableCellChange(input) {
-      const deg = Number(input.dataset.deg);
-      const wood = input.dataset.wood;
-      const idx = Number(input.dataset.idx);
-      const nextVal = toNum(input.value, windTable[deg][wood][idx]);
-      windTable[deg][wood][idx] = nextVal;
-      input.value = nextVal.toFixed(2);
-      saveWindTable();
-      render();
+    function getWindRowValue(degKey, wood, windVal) {
+      const row = WIND_TABLE[degKey]?.[wood];
+      if (!row || windVal <= 0) return 0;
+      if (windVal <= 1) return row[0] * windVal;
+      if (windVal >= 9) return (row[8] / 9) * windVal;
+
+      const lo = Math.floor(windVal);
+      const hi = Math.ceil(windVal);
+      if (state.tableMode === 'snap' || lo === hi) {
+        const idx = Math.min(9, Math.max(1, Math.round(windVal))) - 1;
+        return row[idx];
+      }
+      const vLo = row[Math.max(1, lo) - 1];
+      const vHi = row[Math.min(9, hi) - 1];
+      return vLo + (vHi - vLo) * (windVal - lo);
     }
 
-    function restoreDefaultTable() {
-      windTable = cloneTable(DEFAULT_WIND_TABLE);
-      saveWindTable();
-      buildWindTableUI();
-      render();
-      showToast('คืนค่าตารางลมเดิมแล้ว');
+    function lookupWind(angle, wood, windVal) {
+      const clamped = Math.min(85, Math.max(0, angle));
+      let snapDeg = 0;
+      let bestDiff = Infinity;
+      TABLE_DEGS.forEach((d) => {
+        const diff = Math.abs(d - clamped);
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          snapDeg = d;
+        }
+      });
+
+      if (state.tableMode === 'snap' || clamped === snapDeg) {
+        return { value: getWindRowValue(snapDeg, wood, windVal), snapDeg, label: `${snapDeg}°` };
+      }
+
+      let lo = 0, hi = 85;
+      for (let i = 0; i < TABLE_DEGS.length - 1; i++) {
+        if (clamped >= TABLE_DEGS[i] && clamped <= TABLE_DEGS[i + 1]) {
+          lo = TABLE_DEGS[i];
+          hi = TABLE_DEGS[i + 1];
+          break;
+        }
+      }
+      const vLo = getWindRowValue(lo, wood, windVal);
+      const vHi = getWindRowValue(hi, wood, windVal);
+      const t = hi === lo ? 0 : (clamped - lo) / (hi - lo);
+      return { value: vLo + (vHi - vLo) * t, snapDeg, label: `${lo}–${hi}°` };
     }
 
     function compute() {
       const q = QUAD_MAP[state.quadrant] || QUAD_MAP.NW;
       const rad = (state.angle * Math.PI) / 180;
+      const sinT = Math.sin(rad);
+      const cosT = Math.cos(rad);
 
-      const wSin = q.signX * state.wind * Math.sin(rad);
-      const wCos = q.signY * state.wind * Math.cos(rad);
-      const tbl = lookupWindTable(state.angle, state.wood, state.wind);
+      const tbl = lookupWind(state.angle, state.wood, state.wind);
+      const mag = state.windMode === 'table' ? tbl.value : state.wind;
+
+      const wSin = q.signX * mag * sinT;
+      const wCos = q.signY * mag * cosT;
 
       const exactLine186 = state.distance / 186;
       const truncLine186 = truncDec(exactLine186, 3);
@@ -1047,31 +1127,20 @@
       }
       if (!Number.isFinite(mobileAngle)) mobileAngle = 0;
 
+      const windAdj = state.windMode === 'table' ? wCos : wCos * 2.46;
       const spinAdj = (state.spin - 10) * 0.25;
       const shotAdj = state.shot === 'dunk' ? 0 : state.shot === 'bs' ? -3 : -6;
       const cap = state.clubMax + state.ps * 10;
 
-      const hasShotInputs = (state.distance !== 0 || state.elevation !== 0 || state.wind !== 0 || state.spin !== 0 || state.calOffset !== 0);
-      const rawCaliper = hasShotInputs
-        ? Math.max(0, state.distance + state.elevation * 3.0 + wCos * 2.46 + spinAdj + shotAdj)
-        : 0;
-      const caliper = Math.max(0, rawCaliper + state.calOffset);
-
+      const hasInputs = (state.distance !== 0 || state.elevation !== 0 || state.wind !== 0 || state.spin !== 0 || state.calOffset !== 0);
+      const baseCal = hasInputs ? Math.max(0, state.distance + state.elevation * 3.0 + windAdj + spinAdj + shotAdj) : 0;
+      const caliper = Math.max(0, baseCal + state.calOffset);
       const pct = cap > 0 ? (caliper / cap) * 100 : 0;
 
       return {
-        q,
-        wSin,
-        wCos,
-        tbl,
-        exactLine186,
-        truncLine186,
-        activeLine186,
-        mobileAngle,
-        rawCaliper,
-        caliper,
-        cap,
-        pct
+        q, tbl, mag, wSin, wCos, windAdj,
+        exactLine186, truncLine186, activeLine186,
+        mobileAngle, baseCal, caliper, cap, pct
       };
     }
 
@@ -1084,11 +1153,10 @@
       const r = compute();
 
       // Mobile angle
-      const angleTrunc2 = truncDec(r.mobileAngle, 2);
-      const angleRound2 = r.mobileAngle.toFixed(2);
-      const angleTruncStr = angleTrunc2 === 0 ? '.00' : angleTrunc2.toFixed(2).replace(/^0/, '');
+      const trunc2 = truncDec(r.mobileAngle, 2);
+      const trunc2Str = trunc2 === 0 ? '.00' : trunc2.toFixed(2).replace(/^0/, '');
       document.getElementById('outAngleFull').textContent = r.mobileAngle === 0 ? '0' : r.mobileAngle.toFixed(16);
-      document.getElementById('outAngleShort').textContent = `ปัด ${angleRound2} · ตัด ${angleTruncStr}`;
+      document.getElementById('outAngleShort').textContent = `ปัด ${r.mobileAngle.toFixed(2)} · ตัด ${trunc2Str}`;
 
       // Line_186
       document.getElementById('outLine186').textContent = state.distance === 0
@@ -1108,14 +1176,6 @@
       document.getElementById('outCos').textContent = fmtSigned(r.wCos);
       document.getElementById('outSinDir').textContent = r.wSin < -1e-9 ? 'ดึงซ้าย' : r.wSin > 1e-9 ? 'ดึงขวา' : 'ศูนย์';
       document.getElementById('outCosDir').textContent = r.wCos > 1e-9 ? 'ลมส่ง' : r.wCos < -1e-9 ? 'ลมต้าน' : 'ศูนย์';
-      document.getElementById('outTblVal').textContent = r.tbl.value.toFixed(2);
-      document.getElementById('outTblMeta').textContent = `${state.wood} · ${r.tbl.label} (${state.tableMode === 'lerp' ? 'Lerp' : 'Snap'})`;
-      document.getElementById('outCalOffset').textContent = `${state.calOffset >= 0 ? '+' : ''}${state.calOffset.toFixed(1)}y`;
-
-      // Highlight active table row
-      document.querySelectorAll('#windTableBody tr').forEach((tr) => {
-        tr.classList.toggle('active-row', tr.dataset.row === `${r.tbl.snapDeg}-${state.wood}`);
-      });
 
       // Status badge
       const badge = document.getElementById('statusBadge');
@@ -1139,13 +1199,62 @@
       document.getElementById('svgWindVal').textContent = String(state.wind);
       document.getElementById('svgAngleVal').textContent = `${state.angle.toFixed(2)}°`;
       document.getElementById('windSpeedBadge').textContent = `${state.wind}m`;
-
       const dirX = state.quadrant.endsWith('W') ? -1 : 1;
       const rot = state.quadrant.startsWith('N') ? dirX * state.angle : 180 - dirX * state.angle;
-      document.getElementById('st4').textContent = `${r.rawCaliper.toFixed(1)}y ${fmtSigned(state.calOffset)} = ${r.caliper.toFixed(1)}y`;
+      document.getElementById('compassNeedle').setAttribute('transform', `rotate(${rot.toFixed(2)} 160 160)`);
+
+      // Chips active state
+      const roundedChip = Math.round(state.angle / 5) * 5;
+      document.querySelectorAll('#angleChips .chip-btn').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.chip) === roundedChip);
+      });
+
+      // Lookup readout & active table row
+      document.getElementById('lookupSummary').textContent =
+        `${state.wood.toUpperCase()} · ${r.tbl.label} · ลม ${state.wind} → ${r.tbl.value.toFixed(2)} (${state.tableMode === 'lerp' ? 'Lerp' : 'Snap'})`;
+      document.querySelectorAll('#windTableBody tr').forEach((tr) => {
+        tr.classList.toggle('active-row', tr.dataset.row === `${r.tbl.snapDeg}-${state.wood}`);
+      });
+
+      // Steps 1-6
+      document.getElementById('stepModeTag').textContent = `โหมด: ${state.trunc3 ? 'ตัด 3' : 'Exact'} · ${state.windMode === 'table' ? 'ตารางลม' : 'สูตร 0-90-0'}`;
+      document.getElementById('st1').textContent = state.distance === 0 ? '0' : (state.trunc3 ? r.truncLine186.toFixed(3) : r.exactLine186.toFixed(6));
+      document.getElementById('st2').textContent = `${fmtSigned(r.wSin)} (${state.quadrant})`;
+      document.getElementById('st3').textContent = `${fmtSigned(r.wCos)} (${state.quadrant})`;
+      document.getElementById('st4').textContent = `${r.caliper.toFixed(1)}y (Offset ${fmtSigned(state.calOffset)})`;
       document.getElementById('st5').textContent = r.cap > 0 ? `${r.caliper.toFixed(1)} ÷ ${r.cap} = ${r.pct.toFixed(1)}%` : '0.0% (cap 0)';
       document.getElementById('st6').textContent = r.mobileAngle === 0 ? '0' : r.mobileAngle.toFixed(8);
-      document.getElementById('st7').textContent = `${r.tbl.value.toFixed(2)} (${state.wood} · ${r.tbl.label})`;
+    }
+
+    function syncControls() {
+      ['distance', 'elevation', 'wind', 'angle', 'pb', 'spin', 'clubMax', 'calOffset'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(state[id]);
+      });
+
+      document.getElementById('modeTrunc').classList.toggle('active', state.trunc3);
+      document.getElementById('modeExact').classList.toggle('active', !state.trunc3);
+
+      document.getElementById('windModeTable').classList.toggle('active', state.windMode === 'table');
+      document.getElementById('windModeFormula').classList.toggle('active', state.windMode === 'formula');
+      document.getElementById('tblSnap').classList.toggle('active', state.tableMode === 'snap');
+      document.getElementById('tblLerp').classList.toggle('active', state.tableMode === 'lerp');
+
+      ['NW', 'NE', 'SW', 'SE'].forEach((q) => {
+        document.getElementById('q' + q).classList.toggle('active', state.quadrant === q);
+      });
+
+      [0, 1, 2].forEach((p) => {
+        document.getElementById('ps' + p).classList.toggle('active', state.ps === p);
+      });
+
+      document.getElementById('shotDunk').classList.toggle('active', state.shot === 'dunk');
+      document.getElementById('shotToma').classList.toggle('active', state.shot === 'toma');
+      document.getElementById('shotBS').classList.toggle('active', state.shot === 'bs');
+
+      ['1w', '2w', '3w'].forEach((w) => {
+        document.getElementById('wood' + w).classList.toggle('active', state.wood === w);
+      });
     }
 
     function onFieldInput() {
@@ -1161,16 +1270,18 @@
       render();
     }
 
-    function setWood(wood) {
-      if (!['1w', '2w', '3w'].includes(wood)) return;
-      state.wood = wood;
+    function stepVal(key, delta) {
+      const next = toNum(state[key], 0) + delta;
+      if (key === 'angle') state.angle = Math.min(90, Math.max(0, Number(next.toFixed(2))));
+      else if (key === 'distance' || key === 'wind' || key === 'clubMax') state[key] = Math.max(0, Number(next.toFixed(2)));
+      else state[key] = Number(next.toFixed(2));
       syncControls();
       saveState();
       render();
     }
 
-    function setTableMode(mode) {
-      state.tableMode = mode === 'lerp' ? 'lerp' : 'snap';
+    function setAngleChip(deg) {
+      state.angle = Math.min(90, Math.max(0, deg));
       syncControls();
       saveState();
       render();
@@ -1179,6 +1290,20 @@
     function setQuadrant(q) {
       if (!QUAD_MAP[q]) return;
       state.quadrant = q;
+      syncControls();
+      saveState();
+      render();
+    }
+
+    function setWindMode(mode) {
+      state.windMode = mode === 'formula' ? 'formula' : 'table';
+      syncControls();
+      saveState();
+      render();
+    }
+
+    function setTableMode(mode) {
+      state.tableMode = mode === 'lerp' ? 'lerp' : 'snap';
       syncControls();
       saveState();
       render();
@@ -1198,11 +1323,29 @@
       render();
     }
 
+    function setWood(wood) {
+      if (!['1w', '2w', '3w'].includes(wood)) return;
+      state.wood = wood;
+      syncControls();
+      saveState();
+      render();
+    }
+
     function setTruncMode(flag) {
       state.trunc3 = Boolean(flag);
       syncControls();
       saveState();
       render();
+    }
+
+    function sync2703() {
+      const r = compute();
+      const target = 270.3;
+      state.calOffset = Number((target - r.baseCal).toFixed(1));
+      syncControls();
+      saveState();
+      render();
+      showToast(`Sync 270.3 (Offset ${fmtSigned(state.calOffset)})`);
     }
 
     function loadCase236() {
@@ -1230,25 +1373,20 @@
       if (Math.hypot(x, y) < 12) return;
 
       const deg360 = ((Math.atan2(x, y) * 180) / Math.PI + 360) % 360;
-      let quad = 'NE';
-      let a090 = 0;
-
       if (deg360 < 90) {
-        quad = 'NE';
-        a090 = deg360;
+        state.quadrant = 'NE';
+        state.angle = Number(deg360.toFixed(2));
       } else if (deg360 < 180) {
-        quad = 'SE';
-        a090 = 180 - deg360;
+        state.quadrant = 'SE';
+        state.angle = Number((180 - deg360).toFixed(2));
       } else if (deg360 < 270) {
-        quad = 'SW';
-        a090 = deg360 - 180;
+        state.quadrant = 'SW';
+        state.angle = Number((deg360 - 180).toFixed(2));
       } else {
-        quad = 'NW';
-        a090 = 360 - deg360;
+        state.quadrant = 'NW';
+        state.angle = Number((360 - deg360).toFixed(2));
       }
 
-      state.quadrant = quad;
-      state.angle = Number(a090.toFixed(2));
       syncControls();
       saveState();
       render();
@@ -1272,12 +1410,12 @@
 
     function copySummary() {
       const r = compute();
+      const line186Str = state.distance === 0 ? '0' : (state.trunc3 ? r.truncLine186.toFixed(3) : r.exactLine186.toFixed(6));
       const text = [
         `PangyaX 0-90-0 (${state.quadrant} ${state.angle.toFixed(2)}° · ${state.wind}m)`,
-        `Line_186: ${state.trunc3 ? r.truncLine186.toFixed(3) : r.exactLine186.toFixed(6)}`,
+        `Line_186: ${line186Str}`,
         `Mobile Angle: ${r.mobileAngle === 0 ? '0' : r.mobileAngle.toFixed(8)}`,
-        `W·sin ${fmtSigned(r.wSin)} | W·cos ${fmtSigned(r.wCos)}`,
-        `Tbl(${state.wood} ${r.tbl.label}): ${r.tbl.value.toFixed(2)}`,
+        `W-sin ${fmtSigned(r.wSin)} | W-cos ${fmtSigned(r.wCos)}`,
         `Cal ${r.caliper.toFixed(1)}y (${r.pct.toFixed(1)}%) | PB ${state.pb}`
       ].join(' | ');
 
@@ -1305,8 +1443,9 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
     }
 
-    buildTicks();
-    buildWindTableUI();
+    buildChips();
+    buildCompassTicks();
+    buildWindTable();
     bindCompass();
     syncControls();
     render();
