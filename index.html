@@ -1,186 +1,174 @@
-html = """<!DOCTYPE html>
+import openpyxl, json, math
+
+def load_calibradores_1w():
+    wb = openpyxl.load_workbook('274.000.xlsx', data_only=True)
+    ws = wb['Calibradores']
+    table = []
+    for r in range(2, 75):
+        v = ws.cell(r, 1).value
+        if v is not None:
+            table.append(str(v))
+    return table
+
+cal_1w = load_calibradores_1w()
+print("Calibradores 1w count:", len(cal_1w), "sample:", cal_1w[:5], "...", cal_1w[-5:])
+
+html = f"""<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PangyaX Mobile — แรงตี &amp; องศาให้ลาย</title>
+<title>PangyaXLab — ตีให้ลงหลุม</title>
 <style>
-  :root {
-    --bg: #0b0f17;
-    --card: #121826;
-    --card2: #172033;
-    --border: #25324d;
-    --text: #eef2ff;
-    --muted: #8fa1c2;
-    --accent: #22c55e;
-    --accent2: #38bdf8;
+  :root {{
+    --bg: #080c14;
+    --panel: #0f1624;
+    --panel2: #162033;
+    --line: #24334d;
+    --txt: #eef4ff;
+    --muted: #8ea1c4;
+    --ok: #22c55e;
+    --aim: #38bdf8;
     --warn: #f59e0b;
-    --danger: #ef4444;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
+    --bad: #ef4444;
+  }}
+  * {{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }}
+  body {{
+    margin: 0; padding: 12px; padding-bottom: 40px;
+    background: var(--bg); color: var(--txt);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    padding: 12px;
-    padding-bottom: 36px;
-  }
-  .wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
-  .top {
+  }}
+  .app {{ max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }}
+  .head {{
     display: flex; justify-content: space-between; align-items: center;
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
-  }
-  .title { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
-  .sub { font-size: 11px; color: var(--muted); }
-  .btn-sm {
-    background: var(--card2); color: var(--text); border: 1px solid var(--border);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px;
+  }}
+  .brand {{ font-size: 16px; font-weight: 900; letter-spacing: 0.2px; }}
+  .brand span {{ color: var(--aim); }}
+  .sub {{ font-size: 11px; color: var(--muted); }}
+  .btn {{
+    background: var(--panel2); color: var(--txt); border: 1px solid var(--line);
     border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
-  }
-  .btn-sm:active { transform: scale(0.97); }
-  .hero {
-    background: linear-gradient(160deg, #132238 0%, #0f1726 100%);
-    border: 1px solid #2b456b; border-radius: 18px; padding: 14px;
+  }}
+  .hero {{
+    background: linear-gradient(160deg, #11223a 0%, #0d1422 100%);
+    border: 1px solid #2b4a73; border-radius: 18px; padding: 14px;
     display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-  }
-  .hero-box {
-    background: rgba(8, 13, 22, 0.72); border: 1px solid rgba(148, 163, 184, 0.18);
+  }}
+  .box {{
+    background: rgba(6, 10, 18, 0.78); border: 1px solid rgba(148,163,184,0.18);
     border-radius: 14px; padding: 12px;
-  }
-  .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
-  .val-power { font-size: 36px; font-weight: 900; line-height: 1.05; color: var(--accent); margin-top: 4px; }
-  .val-angle { font-size: 30px; font-weight: 900; line-height: 1.1; color: var(--accent2); margin-top: 4px; }
-  .meta { font-size: 12px; color: #cbd5e1; margin-top: 6px; }
-  .status-row {
-    grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    padding-top: 2px;
-  }
-  .badge {
+  }}
+  .lbl {{ font-size: 11px; color: var(--muted); font-weight: 700; }}
+  .big-ok {{ font-size: 36px; font-weight: 900; color: var(--ok); line-height: 1.05; margin-top: 4px; }}
+  .big-aim {{ font-size: 28px; font-weight: 900; color: var(--aim); line-height: 1.1; margin-top: 4px; }}
+  .meta {{ font-size: 11.5px; color: #cbd5e1; margin-top: 6px; }}
+  .bar {{ grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px; }}
+  .pill {{
     font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 999px;
-    background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35);
-  }
-  .badge.warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
-  .badge.danger { background: rgba(239, 68, 68, 0.18); color: #f87171; border-color: rgba(239, 68, 68, 0.45); }
-  .copy-btn {
-    background: var(--accent); color: #052e16; border: none; border-radius: 10px;
-    padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
-  }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+    background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.35);
+  }}
+  .pill.warn {{ background: rgba(245,158,11,0.18); color: #fbbf24; border-color: rgba(245,158,11,0.45); }}
+  .pill.bad {{ background: rgba(239,68,68,0.18); color: #f87171; border-color: rgba(239,68,68,0.45); }}
+  .copy {{
+    background: var(--ok); color: #052e16; border: none; border-radius: 10px;
+    padding: 7px 12px; font-size: 12px; font-weight: 900; cursor: pointer;
+  }}
+  .card {{
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px;
     display: flex; flex-direction: column; gap: 10px;
-  }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .field { display: flex; flex-direction: column; gap: 5px; }
-  .field label { font-size: 12px; color: var(--muted); font-weight: 700; }
-  .step-row { display: flex; align-items: center; gap: 5px; }
-  .step-btn {
-    width: 38px; height: 42px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--card2); color: var(--text); font-size: 18px; font-weight: 800; cursor: pointer; flex: none;
-  }
-  .step-btn:active { background: #243352; }
-  input[type="number"], select {
-    width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border);
-    background: #0b101b; color: var(--text); font-size: 15px; font-weight: 700;
-    text-align: center; padding: 0 8px; outline: none;
-  }
-  input:focus, select:focus { border-color: var(--accent2); }
-  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  .seg button {
-    height: 38px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--card2); color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer;
-  }
-  .seg button.active {
-    background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border-color: var(--accent2);
-  }
-  .wind-dir { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .wind-dir button {
-    height: 36px; border-radius: 10px; border: 1px solid var(--border);
-    background: var(--card2); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
-  }
-  .wind-dir button.active {
-    background: rgba(245, 158, 11, 0.2); color: #fde68a; border-color: var(--warn);
-  }
-  .sub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .mini {
-    background: #0c121e; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px;
-  }
-  .mini .k { font-size: 10px; color: var(--muted); }
-  .mini .v { font-size: 14px; font-weight: 800; margin-top: 2px; }
-  details {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
-  }
-  summary { font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
-  .fine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  }}
+  .grid2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }}
+  .field {{ display: flex; flex-direction: column; gap: 5px; }}
+  .field label {{ font-size: 12px; color: var(--muted); font-weight: 700; }}
+  .step {{ display: flex; gap: 5px; align-items: center; }}
+  .step button {{
+    width: 36px; height: 40px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--txt); font-size: 18px; font-weight: 800; cursor: pointer; flex: none;
+  }}
+  input, select {{
+    width: 100%; height: 40px; border-radius: 10px; border: 1px solid var(--line);
+    background: #090e18; color: var(--txt); font-size: 14px; font-weight: 700; text-align: center; padding: 0 6px;
+  }}
+  .seg {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }}
+  .seg button {{
+    height: 36px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--panel2); color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer;
+  }}
+  .seg button.active {{ background: rgba(56,189,248,0.18); color: #7dd3fc; border-color: var(--aim); }}
+  .note {{ font-size: 11px; color: var(--muted); line-height: 1.45; }}
+  .cal-row {{ display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding-top: 4px; border-top: 1px solid #1b273b; }}
+  .cal-val {{ font-weight: 900; color: #fde68a; }}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
+<div class="app">
+  <div class="head">
     <div>
-      <div class="title">PangyaX มือถือ</div>
-      <div class="sub">ไม้ตั้งต้น · แรงตี · องศาให้ลาย (หาร 186)</div>
+      <div class="brand">Pangya<span>XLab</span></div>
+      <div class="sub">แรงตีลงหลุม · หาร 186 · เทียบคาลิเปอร์</div>
     </div>
-    <button class="btn-sm" id="resetBtn" type="button">รีเซ็ต</button>
+    <button class="btn" id="resetBtn" type="button">รีเซ็ต</button>
   </div>
 
   <section class="hero">
-    <div class="hero-box">
+    <div class="box">
       <div class="lbl">แรงตี (% เกจ)</div>
-      <div class="val-power" id="outPower">0.0%</div>
-      <div class="meta" id="outEffDist">ระยะเทียบ: 0.0y</div>
+      <div class="big-ok" id="outPct">0.0%</div>
+      <div class="meta" id="outDist">ระยะเทียบ: 0.0y / 274y</div>
     </div>
-    <div class="hero-box">
-      <div class="lbl">องศาให้ลาย</div>
-      <div class="val-angle" id="outAngle">0.00°</div>
-      <div class="meta" id="outLine">ลาย 186: 0.00 · PB: 0.00</div>
+    <div class="box">
+      <div class="lbl">ลายเล็ง / PB</div>
+      <div class="big-aim" id="outPb">0.00</div>
+      <div class="meta" id="out186">÷186: 0.00 · ลาย: 0.00</div>
     </div>
-    <div class="status-row">
-      <span class="badge" id="statusBadge">ตีถึง</span>
-      <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+    <div class="bar">
+      <span class="pill" id="statusPill">พร้อมยิง</span>
+      <button class="copy" id="copyBtn" type="button">Copy</button>
     </div>
   </section>
 
   <section class="card">
     <div class="grid2">
       <div class="field">
-        <label for="clubMax">ไม้ตั้งต้น (ระยะ 1W สูงสุด y)</label>
-        <div class="step-row">
-          <button class="step-btn" data-step="clubMax:-1" type="button">-</button>
-          <input id="clubMax" type="number" step="1" value="262">
-          <button class="step-btn" data-step="clubMax:1" type="button">+</button>
+        <label for="clubMax">ไม้ตั้งต้น (1W y)</label>
+        <div class="step">
+          <button type="button" data-s="clubMax:-1">-</button>
+          <input id="clubMax" type="number" step="1" value="274">
+          <button type="button" data-s="clubMax:1">+</button>
         </div>
       </div>
       <div class="field">
-        <label for="shotType">ท่าตี</label>
-        <select id="shotType">
-          <option value="dunk">Dunk (ดั๊ง)</option>
-          <option value="toma">Tomahawk (โทมา)</option>
-          <option value="bs">Backspin (สปินหลัง)</option>
+        <label for="shot">โหมดยิง</label>
+        <select id="shot">
+          <option value="dunk">Dunk (ลงหลุม)</option>
+          <option value="toma">Tomahawk</option>
+          <option value="bs">Backspin</option>
         </select>
       </div>
     </div>
 
     <div class="seg" id="psSeg">
-      <button data-ps="0" class="active" type="button">No PS</button>
-      <button data-ps="1" type="button">1 PS</button>
-      <button data-ps="2" type="button">2 PS</button>
+      <button type="button" data-ps="0" class="active">No PS</button>
+      <button type="button" data-ps="1">1 PS</button>
+      <button type="button" data-ps="2">2 PS</button>
     </div>
 
     <div class="grid2">
       <div class="field">
         <label for="dist">ระยะหลุม (y)</label>
-        <div class="step-row">
-          <button class="step-btn" data-step="dist:-0.5" type="button">-</button>
-          <input id="dist" type="number" step="0.1" value="224.42">
-          <button class="step-btn" data-step="dist:0.5" type="button">+</button>
+        <div class="step">
+          <button type="button" data-s="dist:-0.5">-</button>
+          <input id="dist" type="number" step="0.1" value="236.12">
+          <button type="button" data-s="dist:0.5">+</button>
         </div>
       </div>
       <div class="field">
-        <label for="elev">ความสูงหลุม (m, +/-)</label>
-        <div class="step-row">
-          <button class="step-btn" data-step="elev:-0.2" type="button">-</button>
-          <input id="elev" type="number" step="0.1" value="-4.0">
-          <button class="step-btn" data-step="elev:0.2" type="button">+</button>
+        <label for="elev">สูง-ต่ำ (m, +/-)</label>
+        <div class="step">
+          <button type="button" data-s="elev:-0.2">-</button>
+          <input id="elev" type="number" step="0.1" value="5.8">
+          <button type="button" data-s="elev:0.2">+</button>
         </div>
       </div>
     </div>
@@ -188,209 +176,180 @@ html = """<!DOCTYPE html>
     <div class="grid2">
       <div class="field">
         <label for="wind">แรงลม (m)</label>
-        <div class="step-row">
-          <button class="step-btn" data-step="wind:-1" type="button">-</button>
-          <input id="wind" type="number" step="0.5" min="0" value="5">
-          <button class="step-btn" data-step="wind:1" type="button">+</button>
+        <div class="step">
+          <button type="button" data-s="wind:-1">-</button>
+          <input id="wind" type="number" step="0.5" min="0" value="6">
+          <button type="button" data-s="wind:1">+</button>
         </div>
       </div>
       <div class="field">
-        <label for="deg">องศาลม (0–90°)</label>
-        <div class="step-row">
-          <button class="step-btn" data-step="deg:-1" type="button">-</button>
-          <input id="deg" type="number" step="0.5" min="0" max="90" value="45">
-          <button class="step-btn" data-step="deg:1" type="button">+</button>
+        <label for="deg">องศาลม (0–360°)</label>
+        <div class="step">
+          <button type="button" data-s="deg:-5">-</button>
+          <input id="deg" type="number" step="0.5" min="0" max="360" value="338.96">
+          <button type="button" data-s="deg:5">+</button>
         </div>
       </div>
     </div>
 
-    <div class="wind-dir" id="windDir">
-      <button data-dir="tail" class="active" type="button">ลมส่ง ▲</button>
-      <button data-dir="head" type="button">ลมต้าน ▼</button>
-      <button data-dir="left" type="button">ซ้าย ◀</button>
-      <button data-dir="right" type="button">ขวา ▶</button>
-    </div>
-
-    <div class="field">
-      <label for="spin">แรงสปิน</label>
-      <div class="step-row">
-        <button class="step-btn" data-step="spin:-1" type="button">-</button>
-        <input id="spin" type="number" step="1" value="9">
-        <button class="step-btn" data-step="spin:1" type="button">+</button>
+    <div class="grid2">
+      <div class="field">
+        <label for="spin">แรงสปิน</label>
+        <div class="step">
+          <button type="button" data-s="spin:-1">-</button>
+          <input id="spin" type="number" step="1" value="10">
+          <button type="button" data-s="spin:1">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="calMode">ปัดคาลิเปอร์ (80–100%)</label>
+        <select id="calMode">
+          <option value="down">ROUNDDOWN (Q33=0)</option>
+          <option value="up">ROUNDUP (Q33!=0)</option>
+        </select>
       </div>
     </div>
 
-    <div class="sub-grid">
-      <div class="mini"><div class="k">ลมขวาง (W·sin)</div><div class="v" id="mCross">0.00</div></div>
-      <div class="mini"><div class="k">ลมส่ง/ต้าน (W·cos)</div><div class="v" id="mLong">0.00</div></div>
-      <div class="mini"><div class="k">ชดเชยรวม</div><div class="v" id="mComp">0.0y</div></div>
+    <div class="cal-row">
+      <span class="lbl">Caliper (1w(N) Table)</span>
+      <span class="cal-val" id="outCal">-</span>
+    </div>
+    <div class="note">
+      * โหมด <b>PangyaXLab</b> แยกสูตรคาลิเปอร์ช่วง 80–100% (ดักนอกช่วงไม่ให้เกิด #VALUE!) และใช้ชดเชยระยะตามองศาลมจริง ถ้าไม้/ลูกต่างจากชุดอ้างอิง ให้จูนในส่วนตั้งค่าด้านล่าง
     </div>
   </section>
 
-  <details>
-    <summary>จูนตัวหาร 186 / คาลิเบรตหน้าจอ</summary>
-    <div class="fine-grid">
+  <details class="card">
+    <summary class="lbl" style="cursor:pointer;">คาลิเบรตไม้/ลม (เฉพาะเครื่องคุณ)</summary>
+    <div class="grid2" style="margin-top:8px;">
       <div class="field">
-        <label for="div186">ตัวหารลาย (ตั้งต้น 186)</label>
+        <label for="elevK">คูณสูง-ต่ำ (y/m)</label>
+        <input id="elevK" type="number" step="0.1" value="3.0">
+      </div>
+      <div class="field">
+        <label for="windK">คูณลม cos (y/m)</label>
+        <input id="windK" type="number" step="0.05" value="2.46">
+      </div>
+      <div class="field">
+        <label for="div186">ตัวหารระยะ</label>
         <input id="div186" type="number" step="0.1" value="186">
       </div>
       <div class="field">
-        <label for="degScale">ตัวหารแปลงองศา (ตั้งต้น 10)</label>
-        <input id="degScale" type="number" step="0.05" value="10">
-      </div>
-      <div class="field">
-        <label for="elevFactor">ชดเชยสูง/ต่ำ (y ต่อ m)</label>
-        <input id="elevFactor" type="number" step="0.1" value="3.0">
-      </div>
-      <div class="field">
-        <label for="windFactor">ชดเชยลม (y ต่อ m)</label>
-        <input id="windFactor" type="number" step="0.1" value="1.15">
+        <label for="pbUnit">1 PB (0.217)</label>
+        <input id="pbUnit" type="number" step="0.001" value="0.217">
       </div>
     </div>
   </details>
 </div>
 
 <script>
-const KEY = "pangyax_mobile_v1";
-const defaults = {
-  clubMax: 262, shotType: "dunk", ps: 0,
-  dist: 224.42, elev: -4.0, wind: 5, deg: 45,
-  dir: "tail", spin: 9,
-  div186: 186, degScale: 10, elevFactor: 3.0, windFactor: 1.15
-};
-let state = { ...defaults };
-try {
+const CAL_1W = {json.dumps(cal_1w)};
+const KEY = "pangyaxlab_v1";
+const defaults = {{
+  clubMax: 274, shot: "dunk", ps: 0,
+  dist: 236.12, elev: 5.8, wind: 6, deg: 338.96, spin: 10,
+  calMode: "down", elevK: 3.0, windK: 2.46, div186: 186, pbUnit: 0.217
+}};
+let st = {{ ...defaults }};
+try {{
   const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-  if (saved) state = { ...defaults, ...saved };
-} catch (_) {}
+  if (saved) st = {{ ...defaults, ...saved }};
+}} catch (_) {{}}
 
 const $ = (id) => document.getElementById(id);
-function syncInputs() {
-  ["clubMax","shotType","dist","elev","wind","deg","spin","div186","degScale","elevFactor","windFactor"].forEach(k => {
-    $(k).value = state[k];
-  });
-  document.querySelectorAll("#psSeg button").forEach(b => b.classList.toggle("active", Number(b.dataset.ps) === Number(state.ps)));
-  document.querySelectorAll("#windDir button").forEach(b => b.classList.toggle("active", b.dataset.dir === state.dir));
-}
+function sync() {{
+  Object.keys(defaults).forEach(k => {{ if ($(k)) $(k).value = st[k]; }});
+  document.querySelectorAll("#psSeg button").forEach(b => b.classList.toggle("active", Number(b.dataset.ps) === Number(st.ps)));
+}}
 
-function calc() {
-  const clubMax = Math.max(120, Number(state.clubMax) || 262);
-  const dist = Math.max(20, Number(state.dist) || 0);
-  const elev = Number(state.elev) || 0;
-  const wind = Math.max(0, Number(state.wind) || 0);
-  const deg = Math.min(90, Math.max(0, Number(state.deg) || 0));
-  const spin = Number(state.spin) || 0;
-  const div186 = Math.max(1, Number(state.div186) || 186);
-  const degScale = Math.max(0.1, Number(state.degScale) || 10);
-  const elevFactor = Number(state.elevFactor) || 3.0;
-  const windFactor = Number(state.windFactor) || 1.15;
+function lookupCal(pct) {{
+  if (pct < 80 || pct > 100) return "นอกช่วง 80–100% (กัน #VALUE!)";
+  const raw = (pct - 80) / (20 / 72) + 1;
+  const idx = st.calMode === "up" ? Math.ceil(raw) : Math.floor(raw);
+  const clamped = Math.max(1, Math.min(CAL_1W.length, idx));
+  return CAL_1W[clamped - 1];
+}}
+
+function calc() {{
+  const clubMax = Math.max(120, Number(st.clubMax) || 274);
+  const dist = Math.max(20, Number(st.dist) || 0);
+  const elev = Number(st.elev) || 0;
+  const wind = Math.max(0, Number(st.wind) || 0);
+  const deg = ((Number(st.deg) || 0) % 360 + 360) % 360;
+  const spin = Number(st.spin) || 0;
+  const elevK = Number(st.elevK) || 3.0;
+  const windK = Number(st.windK) || 2.46;
+  const div186 = Math.max(1, Number(st.div186) || 186);
+  const pbUnit = Math.max(0.05, Number(st.pbUnit) || 0.217);
 
   const rad = deg * Math.PI / 180;
   const wSin = wind * Math.sin(rad);
   const wCos = wind * Math.cos(rad);
+  const shotAdj = st.shot === "dunk" ? 0 : st.shot === "bs" ? -3.0 : -6.0;
 
-  // ลมส่ง (-) ลดระยะที่ต้องตี, ลมต้าน (+) เพิ่มระยะที่ต้องตี
-  let longSign = 0;
-  let crossSign = 0;
-  if (state.dir === "tail") { longSign = -1; crossSign = 1; }
-  else if (state.dir === "head") { longSign = 1; crossSign = 1; }
-  else if (state.dir === "left") { crossSign = -1; longSign = 0.25; }
-  else if (state.dir === "right") { crossSign = 1; longSign = 0.25; }
+  const effDist = Math.max(10, dist + elev * elevK + wCos * windK + shotAdj);
+  const cap = clubMax + Number(st.ps) * 10;
+  const pct = (effDist / cap) * 100;
 
-  const shotMult = state.shotType === "dunk" ? 1.06 : state.shotType === "bs" ? 1.03 : 0.98;
-  const psBonus = Number(state.ps) === 1 ? 10 : Number(state.ps) === 2 ? 20 : 0;
+  const d186 = dist / div186;
+  const totalLine = wSin * 0.65 + (spin - 5) * 0.05;
+  const pb = totalLine / pbUnit;
 
-  const elevComp = elev * elevFactor;
-  const windComp = longSign * wCos * windFactor;
-  const totalComp = elevComp + windComp;
+  $("outPct").textContent = pct.toFixed(1) + "%";
+  $("outDist").textContent = `ระยะเทียบ: ${{effDist.toFixed(1)}}y / ${{cap}}y`;
+  $("outPb").textContent = (pb >= 0 ? "+" : "") + pb.toFixed(2);
+  $("out186").textContent = `÷186: ${{d186.toFixed(2)}} · ลาย: ${{totalLine.toFixed(2)}}`;
+  $("outCal").textContent = lookupCal(pct);
 
-  const effDist = Math.max(10, (dist + totalComp) * shotMult);
-  const capDist = clubMax + psBonus;
-  const pct = (effDist / capDist) * 100;
+  const pill = $("statusPill");
+  pill.className = "pill";
+  if (pct > 100 && Number(st.ps) < 2) {{
+    pill.classList.add("bad");
+    pill.textContent = "เกินเกจ — เปิด PS";
+  }} else if (pct >= 96) {{
+    pill.classList.add("warn");
+    pill.textContent = "ปริ่ม 100%";
+  }} else {{
+    pill.textContent = "พร้อมยิง";
+  }}
 
-  const line186 = dist / div186;
-  const spinAdj = (spin - 5) * 0.015;
-  const totalLine = (crossSign * wSin * 0.14) + spinAdj;
-  const pb = totalLine / 0.217;
-  const angleDeg = totalLine * degScale;
+  try {{ localStorage.setItem(KEY, JSON.stringify(st)); }} catch (_) {{}}
+}}
 
-  $("outPower").textContent = pct.toFixed(1) + "%";
-  $("outEffDist").textContent = `ระยะเทียบ: ${effDist.toFixed(1)}y / ${capDist.toFixed(0)}y`;
-  $("outAngle").textContent = `${angleDeg >= 0 ? "ขวา " : "ซ้าย "}${Math.abs(angleDeg).toFixed(2)}°`;
-  $("outLine").textContent = `ลาย 186: ${line186.toFixed(2)} · PB: ${pb.toFixed(2)}`;
+Object.keys(defaults).forEach(k => {{
+  const el = $(k);
+  if (!el) return;
+  el.addEventListener("input", () => {{ st[k] = el.type === "number" ? Number(el.value) : el.value; calc(); }});
+  el.addEventListener("change", () => {{ st[k] = el.type === "number" ? Number(el.value) : el.value; calc(); }});
+}});
 
-  $("mCross").textContent = (crossSign * wSin).toFixed(2);
-  $("mLong").textContent = (longSign * wCos >= 0 ? "+" : "") + (longSign * wCos).toFixed(2);
-  $("mComp").textContent = (totalComp >= 0 ? "+" : "") + totalComp.toFixed(1) + "y";
+document.querySelectorAll(".step button").forEach(btn => {{
+  btn.addEventListener("click", () => {{
+    const [k, d] = btn.dataset.s.split(":");
+    st[k] = Math.round(((Number(st[k]) || 0) + Number(d)) * 100) / 100;
+    sync(); calc();
+  }});
+}});
 
-  const badge = $("statusBadge");
-  badge.className = "badge";
-  if (pct > 100 && Number(state.ps) < 2) {
-    badge.classList.add("danger");
-    badge.textContent = "เกินเกจ — เปิด PS หรือเปลี่ยนท่า";
-  } else if (pct >= 96) {
-    badge.classList.add("warn");
-    badge.textContent = "ปริ่ม 100%";
-  } else {
-    badge.textContent = "ตีถึง";
-  }
+document.querySelectorAll("#psSeg button").forEach(btn => {{
+  btn.addEventListener("click", () => {{ st.ps = Number(btn.dataset.ps); sync(); calc(); }});
+}});
 
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
-}
-
-["clubMax","shotType","dist","elev","wind","deg","spin","div186","degScale","elevFactor","windFactor"].forEach(k => {
-  $(k).addEventListener("input", () => {
-    state[k] = $(k).type === "number" ? Number($(k).value) : $(k).value;
-    calc();
-  });
-});
-
-document.querySelectorAll(".step-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const [k, delta] = btn.dataset.step.split(":");
-    const next = (Number(state[k]) || 0) + Number(delta);
-    state[k] = Math.round(next * 100) / 100;
-    syncInputs();
-    calc();
-  });
-});
-
-document.querySelectorAll("#psSeg button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    state.ps = Number(btn.dataset.ps);
-    syncInputs();
-    calc();
-  });
-});
-
-document.querySelectorAll("#windDir button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    state.dir = btn.dataset.dir;
-    syncInputs();
-    calc();
-  });
-});
-
-$("resetBtn").addEventListener("click", () => {
-  state = { ...defaults };
-  syncInputs();
-  calc();
-});
-
-$("copyBtn").addEventListener("click", () => {
-  const txt = `${$("outPower").textContent} | ${$("outAngle").textContent} | ${$("outEffDist").textContent} | ${$("outLine").textContent}`;
+$("resetBtn").addEventListener("click", () => {{ st = {{ ...defaults }}; sync(); calc(); }});
+$("copyBtn").addEventListener("click", () => {{
+  const txt = `PangyaXLab | ${{$("outPct").textContent}} | PB ${{$("outPb").textContent}} | Cal ${{$("outCal").textContent}}`;
   navigator.clipboard?.writeText(txt);
   $("copyBtn").textContent = "Copied";
-  setTimeout(() => { $("copyBtn").textContent = "Copy"; }, 1200);
-});
+  setTimeout(() => {{ $("copyBtn").textContent = "Copy"; }}, 1200);
+}});
 
-syncInputs();
+sync();
 calc();
 </script>
 </body>
 </html>
 """
 
-with open("index.html", "w", encoding="utf-8") as f:
+with open("pangyaxlab_index.html", "w", encoding="utf-8") as f:
     f.write(html)
-print("Saved index.html, bytes:", len(html.encode("utf-8")))
+print("Saved pangyaxlab_index.html, bytes:", len(html.encode("utf-8")))
