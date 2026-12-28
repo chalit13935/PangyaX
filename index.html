@@ -545,6 +545,84 @@
       font-weight: 900;
     }
 
+    /* W1 C-Sheet Card */
+    .csheet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .c-box {
+      background: #080e1a;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 8px 9px;
+      min-width: 0;
+    }
+
+    .c-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .c-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: #7dd3fc;
+      margin-top: 2px;
+    }
+
+    .c-sub {
+      font-size: 10px;
+      color: #cbd5e1;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-tables {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mini-tbl-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #070d18;
+      max-height: 168px;
+      overflow-y: auto;
+    }
+
+    .mini-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+
+    .mini-tbl th,
+    .mini-tbl td {
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 4px 5px;
+      text-align: center;
+    }
+
+    .mini-tbl th {
+      background: #101b2e;
+      color: #cbd5e1;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .mini-tbl tr.active-row td {
+      background: rgba(34, 197, 94, 0.22);
+      color: #4ade80;
+      font-weight: 900;
+    }
+
     /* Calculation Steps */
     .steps-list {
       display: flex;
@@ -856,6 +934,89 @@
         </div>
       </div>
     </section>
+
+    <!-- 7. W1 C-Sheet (185-300y · โท 264 / ปืน 264 · sin 5-90 · Spin/Toma Power) -->
+    <section class="card tabular">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">ชีทค่า C (W1 · 185–300 หลา)</h2>
+          <div class="section-hint">ระยะรวม = ระยะ ± (0.3 × ความสูง) · ช่อง = C_ปรับ × ลม × sin</div>
+        </div>
+        <div class="seg-mini" role="group" aria-label="คอลัมน์ค่า C">
+          <button id="cColToma" type="button" class="active" onclick="setCColumn('toma')">โท 264</button>
+          <button id="cColSpin" type="button" onclick="setCColumn('spin')">ปืน 264</button>
+        </div>
+      </div>
+
+      <div class="seg-row" role="group" aria-label="โหมดเทียบตาราง C และ sin">
+        <button id="cSnapSnap" type="button" class="seg-btn active" onclick="setCSnapMode('snap')">Snap ตาราง</button>
+        <button id="cSnapLerp" type="button" class="seg-btn" onclick="setCSnapMode('lerp')">Lerp คั่นกลาง</button>
+        <button id="cSinSheet" type="button" class="seg-btn active" onclick="toggleCSinSheet()">sin ชีต 5–90°</button>
+      </div>
+
+      <div class="csheet-grid">
+        <div class="c-box">
+          <div class="c-lbl">ระยะรวม (±0.3×สูง)</div>
+          <div id="outCDist" class="c-val">0.0y</div>
+          <div id="outCDistRow" class="c-sub">แถว 185y</div>
+        </div>
+        <div class="c-box">
+          <div class="c-lbl">C ปรับลมส่ง/ต้าน</div>
+          <div id="outCAdj" class="c-val" style="color:#fbbf24;">0.00</div>
+          <div id="outCAdjSub" class="c-sub">ฐาน 0.00</div>
+        </div>
+        <div class="c-box">
+          <div class="c-lbl">ช่องเล็งชีท C</div>
+          <div id="outCSlots" class="c-val" style="color:#4ade80;">0.00</div>
+          <div id="outCSinSub" class="c-sub">sin 0.00</div>
+        </div>
+      </div>
+
+      <div class="csheet-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="c-box">
+          <div class="c-lbl">แรงสปิน (Spin Power)</div>
+          <div id="outSpinPower" class="c-val" style="color:#38bdf8;">-</div>
+          <div id="outSpinRange" class="c-sub">ช่วง 185–247y</div>
+        </div>
+        <div class="c-box">
+          <div class="c-lbl">แรงยิงโทฯ (Toma Power)</div>
+          <div id="outTomaPower" class="c-val" style="color:#38bdf8;">-</div>
+          <div id="outTomaRange" class="c-sub">ช่วง 214–278y</div>
+        </div>
+      </div>
+
+      <div class="tbl-scroll" style="max-height:175px;">
+        <table class="wind-tbl" style="min-width:260px;" aria-label="ตารางค่า C W1">
+          <thead>
+            <tr>
+              <th>ระยะ</th>
+              <th>โท 264</th>
+              <th>ปืน 264</th>
+            </tr>
+          </thead>
+          <tbody id="cTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="mini-tables">
+        <div class="mini-tbl-wrap">
+          <table class="mini-tbl" aria-label="ตาราง sin 5-90">
+            <thead>
+              <tr><th>องศา</th><th>sin</th></tr>
+            </thead>
+            <tbody id="sinTableBody"></tbody>
+          </table>
+        </div>
+        <div class="mini-tbl-wrap">
+          <table class="mini-tbl" aria-label="ตารางแรงสปินและแรงยิงโท">
+            <thead>
+              <tr><th>ระยะ</th><th>สปิน</th><th>โทฯ</th></tr>
+            </thead>
+            <tbody id="powerTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -863,6 +1024,38 @@
     const CHIP_DEGS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90];
     const TABLE_DEGS = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85];
     const CLUB_DEFAULTS = { '1w': 274, '2w': 254, '3w': 234 };
+
+    // W1 C-Sheet (185-300y step 5): [toma264, spin264]
+    const C_TABLE_W1 = [
+      [185, 0.33, 0.57], [190, 0.35, 0.61], [195, 0.37, 0.64], [200, 0.40, 0.69],
+      [205, 0.43, 0.74], [210, 0.46, 0.80], [215, 0.49, 0.85], [220, 0.52, 0.90],
+      [225, 0.54, 0.93], [230, 0.58, 1.00], [235, 0.61, 1.06], [240, 0.65, 1.12],
+      [245, 0.68, 1.18], [250, 0.72, 1.25], [255, 0.75, 1.30], [260, 0.80, 1.38],
+      [265, 0.84, 1.45], [270, 0.88, 1.52], [275, 0.93, 1.61], [280, 0.97, 1.68],
+      [285, 1.02, 1.76], [290, 1.07, 1.85], [295, 1.13, 1.95], [300, 1.18, 2.04]
+    ];
+
+    // Sin 5-90° lookup table from W1 sheet
+    const SIN_SHEET = [
+      [5, 0.09], [10, 0.17], [15, 0.26], [20, 0.34], [25, 0.42],
+      [30, 0.50], [35, 0.57], [40, 0.64], [45, 0.71], [50, 0.77],
+      [55, 0.82], [60, 0.87], [65, 0.91], [70, 0.94], [75, 0.97],
+      [80, 0.98], [85, 1.00], [90, 1.00]
+    ];
+
+    // Spin power table (185-247y)
+    const SPIN_POWER_RANGES = [
+      [185, 185, '+27'], [186, 192, '+26'], [193, 198, '+25'], [199, 205, '+24'],
+      [206, 211, '+23'], [212, 218, '+22'], [219, 226, '+21'], [227, 232, '+20'],
+      [233, 239, '+19'], [240, 246, '+18'], [247, 247, '+17']
+    ];
+
+    // Toma power table (214-278y)
+    const TOMA_POWER_RANGES = [
+      [214, 221, '+5'], [222, 228, '+4'], [229, 235, '+3'], [236, 242, '+2'],
+      [243, 249, '+1'], [250, 256, '0'],  [257, 263, '-1'], [264, 270, '-2'],
+      [271, 277, '-3'], [278, 278, '-4']
+    ];
 
     // Embedded 0-85° wind lookup table (1w, 2w, 3w; wind 1-9). Keeps 30°/3w/wind5 = 2.24 from sheet.
     const WIND_TABLE = {
@@ -903,6 +1096,28 @@
       wood: '1w',
       windMode: 'table',
       tableMode: 'snap',
+      cCol: 'toma',
+      cSnapMode: 'snap',
+      cUseSinSheet: true,
+      ps: 0,
+      shot: 'dunk',
+      quadrant: 'NW',
+      trunc3: true
+    };
+
+    const CASE_236 = {
+      distance: 236.12,
+      elevation: 5.8,
+      wind: 6,
+      angle: 21.04,
+      pb: -8.74,
+      clubMax: 274,
+      wood: '1w',
+      windMode: 'table',
+      tableMode: 'snap',
+      cCol: 'toma',
+      cSnapMode: 'snap',
+      cUseSinSheet: true,
       ps: 0,
       shot: 'dunk',
       quadrant: 'NW',
@@ -951,6 +1166,9 @@
           wood: ['1w', '2w', '3w'].includes(p.wood) ? p.wood : '1w',
           windMode: p.windMode === 'formula' ? 'formula' : 'table',
           tableMode: p.tableMode === 'lerp' ? 'lerp' : 'snap',
+          cCol: p.cCol === 'spin' ? 'spin' : 'toma',
+          cSnapMode: p.cSnapMode === 'lerp' ? 'lerp' : 'snap',
+          cUseSinSheet: p.cUseSinSheet !== false,
           ps: [0, 1, 2].includes(p.ps) ? p.ps : 0,
           shot: ['dunk', 'toma', 'bs'].includes(p.shot) ? p.shot : 'dunk',
           quadrant: QUAD_MAP[p.quadrant] ? p.quadrant : 'NW',
@@ -1017,6 +1235,92 @@
         });
       });
       tbody.innerHTML = rows.join('');
+    }
+
+    function buildCSheetTables() {
+      const cBody = document.getElementById('cTableBody');
+      cBody.innerHTML = C_TABLE_W1.map(([dist, toma, spin]) =>
+        `<tr data-cdist="${dist}"><td>${dist}y</td><td>${toma.toFixed(2)}</td><td>${spin.toFixed(2)}</td></tr>`
+      ).join('');
+
+      const sinBody = document.getElementById('sinTableBody');
+      sinBody.innerHTML = SIN_SHEET.map(([deg, val]) =>
+        `<tr data-sdeg="${deg}"><td>${deg}°</td><td>${val.toFixed(2)}</td></tr>`
+      ).join('');
+
+      const pBody = document.getElementById('powerTableBody');
+      const rows = [];
+      for (let i = 0; i < Math.max(SPIN_POWER_RANGES.length, TOMA_POWER_RANGES.length); i++) {
+        const sp = SPIN_POWER_RANGES[i];
+        const tm = TOMA_POWER_RANGES[i];
+        const spTxt = sp ? `${sp[0] === sp[1] ? sp[0] : sp[0] + '-' + sp[1]}: ${sp[2]}` : '-';
+        const tmTxt = tm ? `${tm[0] === tm[1] ? tm[0] : tm[0] + '-' + tm[1]}: ${tm[2]}` : '-';
+        rows.push(`<tr><td>${i + 1}</td><td>${spTxt}</td><td>${tmTxt}</td></tr>`);
+      }
+      pBody.innerHTML = rows.join('');
+    }
+
+    function lookupCValue(cDist, col) {
+      if (cDist <= 0) return { val: 0, snapDist: 185 };
+      const idxCol = col === 'spin' ? 2 : 1;
+      let nearest = C_TABLE_W1[0];
+      let best = Infinity;
+      for (const row of C_TABLE_W1) {
+        const diff = Math.abs(row[0] - cDist);
+        if (diff < best) { best = diff; nearest = row; }
+      }
+      if (state.cSnapMode === 'snap' || cDist <= C_TABLE_W1[0][0]) {
+        return { val: nearest[idxCol], snapDist: nearest[0] };
+      }
+      if (cDist >= C_TABLE_W1[C_TABLE_W1.length - 1][0]) {
+        const last = C_TABLE_W1[C_TABLE_W1.length - 1];
+        return { val: last[idxCol], snapDist: last[0] };
+      }
+      for (let i = 0; i < C_TABLE_W1.length - 1; i++) {
+        const a = C_TABLE_W1[i], b = C_TABLE_W1[i + 1];
+        if (cDist >= a[0] && cDist <= b[0]) {
+          const t = (cDist - a[0]) / (b[0] - a[0]);
+          return { val: a[idxCol] + (b[idxCol] - a[idxCol]) * t, snapDist: nearest[0] };
+        }
+      }
+      return { val: nearest[idxCol], snapDist: nearest[0] };
+    }
+
+    function lookupSinSheet(deg) {
+      const clamped = Math.min(90, Math.max(0, deg));
+      if (clamped === 0) return { val: 0, snapDeg: 0 };
+      let nearest = SIN_SHEET[0];
+      let best = Infinity;
+      for (const row of SIN_SHEET) {
+        const diff = Math.abs(row[0] - clamped);
+        if (diff < best) { best = diff; nearest = row; }
+      }
+      if (state.cSnapMode === 'snap') return { val: nearest[1], snapDeg: nearest[0] };
+      if (clamped <= SIN_SHEET[0][0]) {
+        return { val: (SIN_SHEET[0][1] / SIN_SHEET[0][0]) * clamped, snapDeg: nearest[0] };
+      }
+      for (let i = 0; i < SIN_SHEET.length - 1; i++) {
+        const a = SIN_SHEET[i], b = SIN_SHEET[i + 1];
+        if (clamped >= a[0] && clamped <= b[0]) {
+          const t = (clamped - a[0]) / (b[0] - a[0]);
+          return { val: a[1] + (b[1] - a[1]) * t, snapDeg: nearest[0] };
+        }
+      }
+      return { val: nearest[1], snapDeg: nearest[0] };
+    }
+
+    function windAdjC(windVal, signY) {
+      if (windVal < 2 || signY === 0) return 0;
+      const mag = windVal >= 6 ? 0.06 : windVal >= 4 ? 0.04 : 0.02;
+      // Tailwind (signY > 0) subtracts C; headwind (signY < 0) adds C.
+      return signY > 0 ? -mag : mag;
+    }
+
+    function findRangeLabel(list, dist) {
+      for (const [lo, hi, label] of list) {
+        if (dist >= lo && dist <= hi) return { label, range: `${lo}–${hi}y` };
+      }
+      return { label: '-', range: 'นอกช่วง' };
     }
 
     function getWindRowValue(degKey, wood, windVal) {
@@ -1095,10 +1399,22 @@
       const caliper = hasInputs ? Math.max(0, state.distance + state.elevation * 3.0 + wCos + shotAdj) : 0;
       const pct = cap > 0 ? (caliper / cap) * 100 : 0;
 
+      // W1 C-Sheet calculation: dist +/- 0.3 * elev (hole low adds, hole high subtracts)
+      const cDist = state.distance > 0 ? Math.max(0, state.distance - state.elevation * 0.3) : 0;
+      const cLookup = lookupCValue(cDist, state.cCol);
+      const cAdjDelta = windAdjC(state.wind, q.signY);
+      const cFinal = state.distance > 0 ? Math.max(0, cLookup.val + cAdjDelta) : 0;
+      const sinSheet = lookupSinSheet(state.angle);
+      const cSinVal = state.cUseSinSheet ? sinSheet.val : sinT;
+      const cSlots = cFinal * state.wind * cSinVal;
+      const spinPower = findRangeLabel(SPIN_POWER_RANGES, state.distance);
+      const tomaPower = findRangeLabel(TOMA_POWER_RANGES, state.distance);
+
       return {
         q, tbl, mag, wSin, wCos, shotAdj,
         exactLine186, truncLine186, activeLine186,
-        mobileAngle, caliper, cap, pct
+        mobileAngle, caliper, cap, pct,
+        cDist, cLookup, cAdjDelta, cFinal, sinSheet, cSinVal, cSlots, spinPower, tomaPower
       };
     }
 
@@ -1173,6 +1489,29 @@
       document.getElementById('st4').textContent = `${r.caliper.toFixed(1)}y`;
       document.getElementById('st5').textContent = r.cap > 0 ? `${r.caliper.toFixed(1)} ÷ ${r.cap} = ${r.pct.toFixed(1)}%` : '0.0% (cap 0)';
       document.getElementById('st6').textContent = r.mobileAngle === 0 ? '0' : r.mobileAngle.toFixed(8);
+
+      // Render W1 C-Sheet readouts
+      document.getElementById('outCDist').textContent = `${r.cDist.toFixed(1)}y`;
+      document.getElementById('outCDistRow').textContent = `แถว ${r.cLookup.snapDist}y`;
+      document.getElementById('outCAdj').textContent = r.cFinal.toFixed(2);
+      document.getElementById('outCAdjSub').textContent = `ฐาน ${r.cLookup.val.toFixed(2)} ${fmtSigned(r.cAdjDelta)}`;
+      document.getElementById('outCSlots').textContent = `${r.cSlots.toFixed(2)} ช่อง`;
+      document.getElementById('outCSinSub').textContent = `sin ${r.cSinVal.toFixed(2)} (${state.cUseSinSheet ? sinSheetLabel(r.sinSheet.snapDeg) : 'Math'})`;
+      document.getElementById('outSpinPower').textContent = r.spinPower.label;
+      document.getElementById('outSpinRange').textContent = r.spinPower.range;
+      document.getElementById('outTomaPower').textContent = r.tomaPower.label;
+      document.getElementById('outTomaRange').textContent = r.tomaPower.range;
+
+      document.querySelectorAll('#cTableBody tr').forEach((tr) => {
+        tr.classList.toggle('active-row', Number(tr.dataset.cdist) === r.cLookup.snapDist);
+      });
+      document.querySelectorAll('#sinTableBody tr').forEach((tr) => {
+        tr.classList.toggle('active-row', state.cUseSinSheet && Number(tr.dataset.sdeg) === r.sinSheet.snapDeg);
+      });
+    }
+
+    function sinSheetLabel(deg) {
+      return `ชีต ${deg}°`;
     }
 
     function syncControls() {
@@ -1188,6 +1527,12 @@
       document.getElementById('windModeFormula').classList.toggle('active', state.windMode === 'formula');
       document.getElementById('tblSnap').classList.toggle('active', state.tableMode === 'snap');
       document.getElementById('tblLerp').classList.toggle('active', state.tableMode === 'lerp');
+
+      document.getElementById('cColToma').classList.toggle('active', state.cCol === 'toma');
+      document.getElementById('cColSpin').classList.toggle('active', state.cCol === 'spin');
+      document.getElementById('cSnapSnap').classList.toggle('active', state.cSnapMode === 'snap');
+      document.getElementById('cSnapLerp').classList.toggle('active', state.cSnapMode === 'lerp');
+      document.getElementById('cSinSheet').classList.toggle('active', state.cUseSinSheet);
 
       ['NW', 'NE', 'SW', 'SE'].forEach((q) => {
         document.getElementById('q' + q).classList.toggle('active', state.quadrant === q);
@@ -1251,6 +1596,27 @@
 
     function setTableMode(mode) {
       state.tableMode = mode === 'lerp' ? 'lerp' : 'snap';
+      syncControls();
+      saveState();
+      render();
+    }
+
+    function setCColumn(col) {
+      state.cCol = col === 'spin' ? 'spin' : 'toma';
+      syncControls();
+      saveState();
+      render();
+    }
+
+    function setCSnapMode(mode) {
+      state.cSnapMode = mode === 'lerp' ? 'lerp' : 'snap';
+      syncControls();
+      saveState();
+      render();
+    }
+
+    function toggleCSinSheet() {
+      state.cUseSinSheet = !state.cUseSinSheet;
       syncControls();
       saveState();
       render();
@@ -1354,6 +1720,7 @@
         `Line_186: ${line186Str}`,
         `องศามือถือ: ${r.mobileAngle === 0 ? '0' : r.mobileAngle.toFixed(8)}`,
         `W-sin ${fmtSigned(r.wSin)} | W-cos ${fmtSigned(r.wCos)}`,
+        `C-Sheet: ${r.cSlots.toFixed(2)} ช่อง (C=${r.cFinal.toFixed(2)}, Spin ${r.spinPower.label}, Toma ${r.tomaPower.label})`,
         `Cal ${r.caliper.toFixed(1)}y (${r.pct.toFixed(1)}%) | PB ${state.pb}`
       ].join(' | ');
 
@@ -1384,9 +1751,10 @@
     buildChips();
     buildCompassTicks();
     buildWindTable();
+    buildCSheetTables();
     bindCompass();
     syncControls();
     render();
   </script>
 </body>
-</html>
+</html></selection-tag>
