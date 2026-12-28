@@ -1,26 +1,11 @@
-import openpyxl, json, math
-
-def load_calibradores_1w():
-    wb = openpyxl.load_workbook('274.000.xlsx', data_only=True)
-    ws = wb['Calibradores']
-    table = []
-    for r in range(2, 75):
-        v = ws.cell(r, 1).value
-        if v is not None:
-            table.append(str(v))
-    return table
-
-cal_1w = load_calibradores_1w()
-print("Calibradores 1w count:", len(cal_1w), "sample:", cal_1w[:5], "...", cal_1w[-5:])
-
-html = f"""<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>PangyaXLab — ตีให้ลงหลุม</title>
 <style>
-  :root {{
+  :root {
     --bg: #080c14;
     --panel: #0f1624;
     --panel2: #162033;
@@ -31,74 +16,74 @@ html = f"""<!DOCTYPE html>
     --aim: #38bdf8;
     --warn: #f59e0b;
     --bad: #ef4444;
-  }}
-  * {{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }}
-  body {{
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
     margin: 0; padding: 12px; padding-bottom: 40px;
     background: var(--bg); color: var(--txt);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }}
-  .app {{ max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }}
-  .head {{
+  }
+  .app { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .head {
     display: flex; justify-content: space-between; align-items: center;
     background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px;
-  }}
-  .brand {{ font-size: 16px; font-weight: 900; letter-spacing: 0.2px; }}
-  .brand span {{ color: var(--aim); }}
-  .sub {{ font-size: 11px; color: var(--muted); }}
-  .btn {{
+  }
+  .brand { font-size: 16px; font-weight: 900; letter-spacing: 0.2px; }
+  .brand span { color: var(--aim); }
+  .sub { font-size: 11px; color: var(--muted); }
+  .btn {
     background: var(--panel2); color: var(--txt); border: 1px solid var(--line);
     border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
-  }}
-  .hero {{
+  }
+  .hero {
     background: linear-gradient(160deg, #11223a 0%, #0d1422 100%);
     border: 1px solid #2b4a73; border-radius: 18px; padding: 14px;
     display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-  }}
-  .box {{
+  }
+  .box {
     background: rgba(6, 10, 18, 0.78); border: 1px solid rgba(148,163,184,0.18);
     border-radius: 14px; padding: 12px;
-  }}
-  .lbl {{ font-size: 11px; color: var(--muted); font-weight: 700; }}
-  .big-ok {{ font-size: 36px; font-weight: 900; color: var(--ok); line-height: 1.05; margin-top: 4px; }}
-  .big-aim {{ font-size: 28px; font-weight: 900; color: var(--aim); line-height: 1.1; margin-top: 4px; }}
-  .meta {{ font-size: 11.5px; color: #cbd5e1; margin-top: 6px; }}
-  .bar {{ grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px; }}
-  .pill {{
+  }
+  .lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .big-ok { font-size: 36px; font-weight: 900; color: var(--ok); line-height: 1.05; margin-top: 4px; }
+  .big-aim { font-size: 28px; font-weight: 900; color: var(--aim); line-height: 1.1; margin-top: 4px; }
+  .meta { font-size: 11.5px; color: #cbd5e1; margin-top: 6px; }
+  .bar { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pill {
     font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 999px;
     background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.35);
-  }}
-  .pill.warn {{ background: rgba(245,158,11,0.18); color: #fbbf24; border-color: rgba(245,158,11,0.45); }}
-  .pill.bad {{ background: rgba(239,68,68,0.18); color: #f87171; border-color: rgba(239,68,68,0.45); }}
-  .copy {{
+  }
+  .pill.warn { background: rgba(245,158,11,0.18); color: #fbbf24; border-color: rgba(245,158,11,0.45); }
+  .pill.bad { background: rgba(239,68,68,0.18); color: #f87171; border-color: rgba(239,68,68,0.45); }
+  .copy {
     background: var(--ok); color: #052e16; border: none; border-radius: 10px;
     padding: 7px 12px; font-size: 12px; font-weight: 900; cursor: pointer;
-  }}
-  .card {{
+  }
+  .card {
     background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px;
     display: flex; flex-direction: column; gap: 10px;
-  }}
-  .grid2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }}
-  .field {{ display: flex; flex-direction: column; gap: 5px; }}
-  .field label {{ font-size: 12px; color: var(--muted); font-weight: 700; }}
-  .step {{ display: flex; gap: 5px; align-items: center; }}
-  .step button {{
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .step { display: flex; gap: 5px; align-items: center; }
+  .step button {
     width: 36px; height: 40px; border-radius: 10px; border: 1px solid var(--line);
     background: var(--panel2); color: var(--txt); font-size: 18px; font-weight: 800; cursor: pointer; flex: none;
-  }}
-  input, select {{
+  }
+  input, select {
     width: 100%; height: 40px; border-radius: 10px; border: 1px solid var(--line);
     background: #090e18; color: var(--txt); font-size: 14px; font-weight: 700; text-align: center; padding: 0 6px;
-  }}
-  .seg {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }}
-  .seg button {{
+  }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .seg button {
     height: 36px; border-radius: 10px; border: 1px solid var(--line);
     background: var(--panel2); color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer;
-  }}
-  .seg button.active {{ background: rgba(56,189,248,0.18); color: #7dd3fc; border-color: var(--aim); }}
-  .note {{ font-size: 11px; color: var(--muted); line-height: 1.45; }}
-  .cal-row {{ display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding-top: 4px; border-top: 1px solid #1b273b; }}
-  .cal-val {{ font-weight: 900; color: #fde68a; }}
+  }
+  .seg button.active { background: rgba(56,189,248,0.18); color: #7dd3fc; border-color: var(--aim); }
+  .note { font-size: 11px; color: var(--muted); line-height: 1.45; }
+  .cal-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding-top: 4px; border-top: 1px solid #1b273b; }
+  .cal-val { font-weight: 900; color: #fde68a; }
 </style>
 </head>
 <body>
@@ -243,34 +228,34 @@ html = f"""<!DOCTYPE html>
 </div>
 
 <script>
-const CAL_1W = {json.dumps(cal_1w)};
+const CAL_1W = ["219", "220", "221L", "221R", "222", "223", "224", "225L", "225R", "226", "227", "228L", "228R", "229", "230", "231L", "231R", "232", "233", "234L", "234R", "235", "236", "237L", "237R", "238", "239", "240", "241L", "241R", "242", "243", "244L", "244R", "245", "246", "247L", "247R", "248", "249", "250L", "250R", "251", "252", "253L", "253R", "254", "255", "256L", "256R", "257", "258", "259", "260L", "260R", "261", "262", "263L", "263R", "264", "265", "266L", "266R", "267", "268", "269L", "269R", "270", "271", "272L", "272R", "273", "274"];
 const KEY = "pangyaxlab_v1";
-const defaults = {{
+const defaults = {
   clubMax: 274, shot: "dunk", ps: 0,
   dist: 236.12, elev: 5.8, wind: 6, deg: 338.96, spin: 10,
   calMode: "down", elevK: 3.0, windK: 2.46, div186: 186, pbUnit: 0.217
-}};
-let st = {{ ...defaults }};
-try {{
+};
+let st = { ...defaults };
+try {
   const saved = JSON.parse(localStorage.getItem(KEY) || "null");
-  if (saved) st = {{ ...defaults, ...saved }};
-}} catch (_) {{}}
+  if (saved) st = { ...defaults, ...saved };
+} catch (_) {}
 
 const $ = (id) => document.getElementById(id);
-function sync() {{
-  Object.keys(defaults).forEach(k => {{ if ($(k)) $(k).value = st[k]; }});
+function sync() {
+  Object.keys(defaults).forEach(k => { if ($(k)) $(k).value = st[k]; });
   document.querySelectorAll("#psSeg button").forEach(b => b.classList.toggle("active", Number(b.dataset.ps) === Number(st.ps)));
-}}
+}
 
-function lookupCal(pct) {{
+function lookupCal(pct) {
   if (pct < 80 || pct > 100) return "นอกช่วง 80–100% (กัน #VALUE!)";
   const raw = (pct - 80) / (20 / 72) + 1;
   const idx = st.calMode === "up" ? Math.ceil(raw) : Math.floor(raw);
   const clamped = Math.max(1, Math.min(CAL_1W.length, idx));
   return CAL_1W[clamped - 1];
-}}
+}
 
-function calc() {{
+function calc() {
   const clubMax = Math.max(120, Number(st.clubMax) || 274);
   const dist = Math.max(20, Number(st.dist) || 0);
   const elev = Number(st.elev) || 0;
@@ -296,60 +281,55 @@ function calc() {{
   const pb = totalLine / pbUnit;
 
   $("outPct").textContent = pct.toFixed(1) + "%";
-  $("outDist").textContent = `ระยะเทียบ: ${{effDist.toFixed(1)}}y / ${{cap}}y`;
+  $("outDist").textContent = `ระยะเทียบ: ${effDist.toFixed(1)}y / ${cap}y`;
   $("outPb").textContent = (pb >= 0 ? "+" : "") + pb.toFixed(2);
-  $("out186").textContent = `÷186: ${{d186.toFixed(2)}} · ลาย: ${{totalLine.toFixed(2)}}`;
+  $("out186").textContent = `÷186: ${d186.toFixed(2)} · ลาย: ${totalLine.toFixed(2)}`;
   $("outCal").textContent = lookupCal(pct);
 
   const pill = $("statusPill");
   pill.className = "pill";
-  if (pct > 100 && Number(st.ps) < 2) {{
+  if (pct > 100 && Number(st.ps) < 2) {
     pill.classList.add("bad");
     pill.textContent = "เกินเกจ — เปิด PS";
-  }} else if (pct >= 96) {{
+  } else if (pct >= 96) {
     pill.classList.add("warn");
     pill.textContent = "ปริ่ม 100%";
-  }} else {{
+  } else {
     pill.textContent = "พร้อมยิง";
-  }}
+  }
 
-  try {{ localStorage.setItem(KEY, JSON.stringify(st)); }} catch (_) {{}}
-}}
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {}
+}
 
-Object.keys(defaults).forEach(k => {{
+Object.keys(defaults).forEach(k => {
   const el = $(k);
   if (!el) return;
-  el.addEventListener("input", () => {{ st[k] = el.type === "number" ? Number(el.value) : el.value; calc(); }});
-  el.addEventListener("change", () => {{ st[k] = el.type === "number" ? Number(el.value) : el.value; calc(); }});
-}});
+  el.addEventListener("input", () => { st[k] = el.type === "number" ? Number(el.value) : el.value; calc(); });
+  el.addEventListener("change", () => { st[k] = el.type === "number" ? Number(el.value) : el.value; calc(); });
+});
 
-document.querySelectorAll(".step button").forEach(btn => {{
-  btn.addEventListener("click", () => {{
+document.querySelectorAll(".step button").forEach(btn => {
+  btn.addEventListener("click", () => {
     const [k, d] = btn.dataset.s.split(":");
     st[k] = Math.round(((Number(st[k]) || 0) + Number(d)) * 100) / 100;
     sync(); calc();
-  }});
-}});
+  });
+});
 
-document.querySelectorAll("#psSeg button").forEach(btn => {{
-  btn.addEventListener("click", () => {{ st.ps = Number(btn.dataset.ps); sync(); calc(); }});
-}});
+document.querySelectorAll("#psSeg button").forEach(btn => {
+  btn.addEventListener("click", () => { st.ps = Number(btn.dataset.ps); sync(); calc(); });
+});
 
-$("resetBtn").addEventListener("click", () => {{ st = {{ ...defaults }}; sync(); calc(); }});
-$("copyBtn").addEventListener("click", () => {{
-  const txt = `PangyaXLab | ${{$("outPct").textContent}} | PB ${{$("outPb").textContent}} | Cal ${{$("outCal").textContent}}`;
+$("resetBtn").addEventListener("click", () => { st = { ...defaults }; sync(); calc(); });
+$("copyBtn").addEventListener("click", () => {
+  const txt = `PangyaXLab | ${$("outPct").textContent} | PB ${$("outPb").textContent} | Cal ${$("outCal").textContent}`;
   navigator.clipboard?.writeText(txt);
   $("copyBtn").textContent = "Copied";
-  setTimeout(() => {{ $("copyBtn").textContent = "Copy"; }}, 1200);
-}});
+  setTimeout(() => { $("copyBtn").textContent = "Copy"; }, 1200);
+});
 
 sync();
 calc();
 </script>
 </body>
 </html>
-"""
-
-with open("pangyaxlab_index.html", "w", encoding="utf-8") as f:
-    f.write(html)
-print("Saved pangyaxlab_index.html, bytes:", len(html.encode("utf-8")))
