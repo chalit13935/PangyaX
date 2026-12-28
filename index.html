@@ -3,29 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="theme-color" content="#064e3b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="PangYa Calc" />
-  <title>PangYa 274y Mobile Calculator</title>
+  <meta name="apple-mobile-web-app-title" content="PangyaX Calc" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23064e3b'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%2310b981' fill-opacity='0.25' stroke='%2334d399' stroke-width='3'/%3E%3Cpath d='M32 14v24m0 0l10-7m-10 7l-10-7' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <title>PangyaX All-in-One Calculator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            surface: '#090d16',
-            card: '#111827',
-            card2: '#172033',
-            accent: '#38bdf8',
-            accent2: '#22c55e',
+            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif']
           }
         }
       }
@@ -37,18 +31,18 @@
       touch-action: manipulation;
     }
     body {
-      background-color: #090d16;
-      color: #f8fafc;
+      background-color: #070d12;
+      color: #f1f5f9;
       font-family: "Noto Sans Thai", Inter, sans-serif;
       overscroll-behavior-y: contain;
     }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-    .glass-bar {
+    .glass {
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      background: rgba(9, 13, 22, 0.88);
+      background: rgba(7, 13, 18, 0.9);
     }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
@@ -60,325 +54,439 @@
     }
   </style>
 </head>
-<body class="min-h-screen pb-28 selection:bg-sky-500/30">
-  <!-- Toast Notification (แทน alert) -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 -translate-y-2">
-    <div id="toastText" class="px-4 py-2 rounded-full bg-emerald-500 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/25">
+<body class="min-h-screen pb-24 selection:bg-emerald-500/30">
+  <!-- Toast Notification (แทน alert/confirm) -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-200">
+    <div id="toastText" class="px-4 py-2 rounded-full bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/30">
       คัดลอกแล้ว
     </div>
   </div>
 
-  <!-- Compact Strip Mode Banner (สำหรับสลับจอไวตอนเล่น) -->
-  <div id="compactBar" class="hidden fixed top-0 inset-x-0 z-40 glass-bar border-b border-sky-400/30 px-3 py-2">
-    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-3 min-w-0">
-        <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 shrink-0">PIN</span>
-        <div class="truncate tabular-nums">
-          <span id="miniAim" class="text-xl font-extrabold text-white">0.00</span>
-          <span class="text-xs text-slate-400 ml-1">AIM</span>
-          <span id="miniMeta" class="text-xs text-emerald-400 ml-2 font-semibold">0 Cli · 0%</span>
-        </div>
+  <!-- Ultra-Compact Overlay Strip (สำหรับสลับจอไวบนมือถือ) -->
+  <div id="compactStrip" class="hidden fixed top-0 inset-x-0 z-40 glass border-b border-emerald-400/40 px-3 py-2">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0 tabular-nums">
+        <span id="stripModeBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold shrink-0">โทมา 1w</span>
+        <span id="stripLine" class="text-xl font-black text-white">3.04</span>
+        <span class="text-[11px] text-slate-400 shrink-0">PB</span>
+        <span id="stripPb" class="text-sm font-extrabold text-amber-300 shrink-0">5.16</span>
+        <span id="stripCli" class="text-xs font-bold text-emerald-300 hidden sm:inline">1c · R1.12</span>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="copySummary()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-xs font-semibold text-sky-300 border border-slate-700">
+        <button onclick="copyShotSummary()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-xs font-bold text-emerald-300 border border-slate-700">
           Copy
         </button>
-        <button onclick="toggleCompactMode(false)" class="px-2.5 py-1.5 rounded-lg bg-sky-500 active:bg-sky-400 text-xs font-bold text-slate-950">
+        <button onclick="toggleCompactStrip(false)" class="px-2.5 py-1.5 rounded-lg bg-emerald-400 active:bg-emerald-300 text-xs font-black text-slate-950">
           ขยาย
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Main Container -->
-  <main id="fullApp" class="max-w-xl mx-auto px-3 pt-3 space-y-3">
-    <!-- Header -->
-    <header class="flex items-center justify-between gap-2 bg-card border border-slate-800 rounded-2xl px-3.5 py-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <h1 class="text-base font-extrabold tracking-tight text-white">PangYa 274y Calc</h1>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">MOBILE PWA</span>
+  <!-- App Container -->
+  <div id="appRoot" class="max-w-2xl mx-auto px-3 pt-3 space-y-3">
+    <!-- Top Header -->
+    <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-black text-sm">
+          PX
         </div>
-        <p class="text-[11px] text-slate-400">โหมด HWI/Calipers + สูตรด่วน C×sin×ลม · มือเดียว</p>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-black text-white tracking-tight">PangyaX All-in-One</h1>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">274.000</span>
+          </div>
+          <p class="text-[11px] text-slate-400">HWI · Calibradores · PB · C×sin×ลม · PWA</p>
+        </div>
       </div>
+
       <div class="flex items-center gap-1.5">
-        <button onclick="toggleCompactMode(true)" class="px-3 py-2 rounded-xl bg-card2 hover:bg-slate-700 active:scale-95 text-xs font-bold text-amber-300 border border-amber-400/30 transition">
+        <button onclick="toggleCompactStrip(true)" class="px-2.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/40 text-xs font-extrabold">
           แถบจิ๋ว
         </button>
-        <button onclick="openInstallModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-semibold text-slate-200 border border-slate-700 transition">
-          ติดตั้ง
+        <button onclick="downloadIndexHtml()" class="px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold">
+          index.html
+        </button>
+        <button onclick="openExportModal()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold">
+          ส่งออก
         </button>
       </div>
     </header>
 
-    <!-- Result Hero Card -->
-    <section class="bg-gradient-to-br from-slate-900 via-card to-sky-950/40 border border-sky-500/30 rounded-3xl p-4 shadow-xl">
-      <div class="flex items-center justify-between gap-2 mb-2">
-        <div class="inline-flex rounded-xl bg-slate-950/80 p-1 border border-slate-800">
-          <button id="modeBtnHwi" onclick="setCalcMode('hwi')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-sky-500 text-slate-950">
-            274y HWI
-          </button>
-          <button id="modeBtnQuick" onclick="setCalcMode('quick')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">
-            ด่วน C×sin
-          </button>
-        </div>
-        <button onclick="copySummary()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition">
-          <span>Copy ค่า</span>
+    <!-- Quick Wind & Preset Bar -->
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-2.5 space-y-2">
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnHead" onclick="setWindMode('head')" class="py-2.5 rounded-xl text-xs font-extrabold border transition">
+          ลมต้าน (Headwind)
+        </button>
+        <button id="btnTail" onclick="setWindMode('tail')" class="py-2.5 rounded-xl text-xs font-extrabold border transition">
+          ลมส่ง (Tailwind)
         </button>
       </div>
-
-      <div class="grid grid-cols-12 gap-3 items-end">
-        <div class="col-span-7">
-          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">ลายทั้งหมด (Total Aim)</div>
-          <div id="resTotalAim" class="text-5xl font-black tabular-nums tracking-tight text-white leading-none mt-1">0.00</div>
-          <div id="resDirection" class="text-xs font-bold text-sky-300 mt-1.5">รอค่าลม/องศา</div>
-        </div>
-        <div class="col-span-5 grid grid-cols-2 gap-1.5 tabular-nums">
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
-            <div class="text-[10px] text-slate-400">Cliques</div>
-            <div id="resCliques" class="text-base font-extrabold text-amber-300">0</div>
-          </div>
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
-            <div class="text-[10px] text-slate-400">Resto</div>
-            <div id="resResto" class="text-base font-extrabold text-slate-200">0.00</div>
-          </div>
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
-            <div class="text-[10px] text-slate-400">% Power</div>
-            <div id="resPower" class="text-base font-extrabold text-emerald-400">100%</div>
-          </div>
-          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
-            <div class="text-[10px] text-slate-400">Calipers</div>
-            <div id="resCalipers" class="text-base font-extrabold text-sky-300">0.0</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Secondary Row: PB & Right-Box helper -->
-      <div class="mt-3 pt-3 border-t border-slate-800/80 grid grid-cols-3 gap-2 text-center tabular-nums">
-        <div class="bg-slate-950/50 rounded-xl px-2 py-1.5 border border-slate-800/80">
-          <div class="text-[10px] text-slate-400">PB (Yard)</div>
-          <div id="resPB" class="text-sm font-bold text-white">0.0</div>
-        </div>
-        <div class="bg-slate-950/50 rounded-xl px-2 py-1.5 border border-slate-800/80">
-          <div class="text-[10px] text-slate-400">sin(θ) กล่องขวา</div>
-          <div id="resSinBox" class="text-sm font-bold text-sky-300">0.000</div>
-        </div>
-        <div class="bg-slate-950/50 rounded-xl px-2 py-1.5 border border-slate-800/80">
-          <div class="text-[10px] text-slate-400">ห่างพินข้าง</div>
-          <div id="resPinOffset" class="text-sm font-bold text-amber-300">0.0y</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Shot & Club Selector -->
-    <section class="bg-card border border-slate-800 rounded-2xl p-3.5 space-y-3">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-300">ท่าตี & ไม้ (Shot / Club)</span>
-        <select id="clubSelect" onchange="onStateChange()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-sky-300 focus:outline-none focus:border-sky-400">
-          <option value="tomahawk_1w">Tomahawk 1W</option>
-          <option value="tomahawk_2w">Tomahawk 2W</option>
-          <option value="tomahawk_3w">Tomahawk 3W</option>
-          <option value="dunk_1w">Dunk 1W</option>
-          <option value="dunk_2w">Dunk 2W</option>
-          <option value="backspin_1w">Backspin 1W</option>
-          <option value="backspin_2w">Backspin 2W</option>
-          <option value="spike_1w">Spike 1W</option>
-        </select>
-      </div>
-
-      <!-- Wind Direction Pills -->
-      <div class="grid grid-cols-3 gap-1.5">
-        <button id="windDir_head" onclick="setWindDir('head')" class="wind-dir-btn py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300">
-          ลมต้าน (Head)
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <button onclick="applyPreset('274_default')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-emerald-300 active:border-emerald-400">
+          274.000 (230.83y/-3.1m/9/38.03°)
         </button>
-        <button id="windDir_cross" onclick="setWindDir('cross')" class="wind-dir-btn py-2.5 rounded-xl text-xs font-bold border border-sky-500 bg-sky-500/20 text-sky-300">
-          ขวาง (Cross)
+        <button onclick="applyPreset('bl2')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-amber-300 active:border-amber-400">
+          BL#2 (227.73y/-3.65m/9)
         </button>
-        <button id="windDir_tail" onclick="setWindDir('tail')" class="wind-dir-btn py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300">
-          ลมส่ง (Tail)
+        <button onclick="applyPreset('shot247')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-sky-300 active:border-sky-400">
+          247y/38°/8
         </button>
       </div>
     </section>
 
-    <!-- Primary Stepper Inputs (Single-hand friendly) -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-      <!-- Distance -->
-      <div class="bg-card border border-slate-800 rounded-2xl p-3">
-        <div class="flex justify-between text-xs text-slate-400 mb-1.5">
-          <span class="font-semibold text-slate-200">ระยะหลุม (Distance)</span>
-          <span>yard</span>
-        </div>
+    <!-- Hero Result Panel (Pinned Mode) -->
+    <section class="bg-gradient-to-br from-slate-900 via-emerald-950/35 to-slate-950 border border-emerald-500/40 rounded-3xl p-4 shadow-xl space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <button onclick="stepInput('distance', -5)" class="w-12 h-12 rounded-xl bg-slate-800 active:bg-slate-700 text-lg font-extrabold text-white border border-slate-700">-</button>
-          <input id="distance" type="number" step="0.1" oninput="onStateChange()" class="w-full h-12 bg-slate-950 border border-slate-700 rounded-xl text-center text-xl font-extrabold tabular-nums text-white focus:outline-none focus:border-sky-400" />
-          <button onclick="stepInput('distance', 5)" class="w-12 h-12 rounded-xl bg-slate-800 active:bg-slate-700 text-lg font-extrabold text-white border border-slate-700">+</button>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">PINNED</span>
+          <select id="pinnedModeSelect" onchange="setPinnedMode(this.value)" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-white focus:outline-none focus:border-emerald-400"></select>
+        </div>
+        <button onclick="copyShotSummary()" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black active:scale-95 transition">
+          Copy สรุป
+        </button>
+      </div>
+
+      <div class="grid grid-cols-12 gap-2.5 items-end tabular-nums">
+        <div class="col-span-6 sm:col-span-5 bg-slate-950/75 border border-slate-800 rounded-2xl p-3">
+          <div class="text-[10px] text-slate-400 font-semibold">ลายทั้งหมด (Total Line)</div>
+          <div id="heroLine" class="text-4xl sm:text-5xl font-black text-white leading-none mt-1">3.04</div>
+          <div id="heroDirLine" class="text-[11px] text-emerald-300 font-bold mt-1.5">ลมต้าน · เทียบส่ง: 2.81</div>
+        </div>
+
+        <div class="col-span-6 sm:col-span-7 grid grid-cols-2 gap-1.5">
+          <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2">
+            <div class="text-[10px] text-slate-400">ลาย PB (Resto/0.217)</div>
+            <div id="heroPb" class="text-lg font-black text-amber-300">5.16</div>
+          </div>
+          <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2">
+            <div class="text-[10px] text-slate-400">Cliques / Resto</div>
+            <div id="heroCliResto" class="text-sm font-extrabold text-white">1c · 1.12</div>
+          </div>
+          <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2">
+            <div class="text-[10px] text-slate-400">% เกจ / Força</div>
+            <div id="heroPower" class="text-sm font-extrabold text-emerald-300">79.5%</div>
+          </div>
+          <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2">
+            <div class="text-[10px] text-slate-400">คาลิเปอร์</div>
+            <div id="heroCal" class="text-sm font-extrabold text-sky-300">208 (Clamp)</div>
+          </div>
         </div>
       </div>
 
-      <!-- Wind -->
-      <div class="bg-card border border-slate-800 rounded-2xl p-3">
-        <div class="flex justify-between text-xs text-slate-400 mb-1.5">
-          <span class="font-semibold text-slate-200">แรงลม (Wind)</span>
-          <span>m/s</span>
+      <!-- Comparator Strip: Right-box Aim + Quick C*sin*wind + SPK +/- + BASE HWI -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center tabular-nums">
+        <div class="bg-slate-950/60 border border-slate-800/90 rounded-xl p-2">
+          <div class="text-[10px] text-slate-400">เทียบลายเล็ง (กล่องขวา)</div>
+          <div id="heroBoxAim" class="text-xs font-extrabold text-white mt-0.5">0.03° ◀ 0.1y</div>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="stepInput('wind', -1)" class="w-12 h-12 rounded-xl bg-slate-800 active:bg-slate-700 text-lg font-extrabold text-white border border-slate-700">-</button>
-          <input id="wind" type="number" step="0.5" oninput="onStateChange()" class="w-full h-12 bg-slate-950 border border-slate-700 rounded-xl text-center text-xl font-extrabold tabular-nums text-amber-300 focus:outline-none focus:border-sky-400" />
-          <button onclick="stepInput('wind', 1)" class="w-12 h-12 rounded-xl bg-slate-800 active:bg-slate-700 text-lg font-extrabold text-white border border-slate-700">+</button>
+        <div class="bg-slate-950/60 border border-slate-800/90 rounded-xl p-2">
+          <div class="text-[10px] text-slate-400">ด่วน C×sin×ลม</div>
+          <div id="heroQuickC" class="text-xs font-extrabold text-amber-300 mt-0.5">4.16</div>
         </div>
-      </div>
-
-      <!-- Angle -->
-      <div class="bg-card border border-slate-800 rounded-2xl p-3">
-        <div class="flex justify-between text-xs text-slate-400 mb-1.5">
-          <span class="font-semibold text-slate-200">องศาลม (Angle)</span>
-          <span>0–90°</span>
+        <div class="bg-slate-950/60 border border-slate-800/90 rounded-xl p-2">
+          <div class="text-[10px] text-slate-400">SPK + / SPK -</div>
+          <div id="heroSpk" class="text-xs font-extrabold text-emerald-300 mt-0.5">300 / 281y</div>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="stepInput('angle', -1)" class="w-12 h-12 rounded-xl bg-slate-800 active:bg-slate-700 text-lg font-extrabold text-white border border-slate-700">-</button>
-          <input id="angle" type="number" min="0" max="90" step="1" oninput="onStateChange()" class="w-full h-12 bg-slate-950 border border-slate-700 rounded-xl text-center text-xl font-extrabold tabular-nums text-sky-300 focus:outline-none focus:border-sky-400" />
-          <button onclick="stepInput('angle', 1)" class="w-12 h-12 rounded-xl bg-slate-800 active:bg-slate-700 text-lg font-extrabold text-white border border-slate-700">+</button>
-        </div>
-      </div>
-
-      <!-- Height -->
-      <div class="bg-card border border-slate-800 rounded-2xl p-3">
-        <div class="flex justify-between text-xs text-slate-400 mb-1.5">
-          <span class="font-semibold text-slate-200">ความสูง/ต่างระดับ</span>
-          <span>m</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <button onclick="stepInput('height', -0.5)" class="w-12 h-12 rounded-xl bg-slate-800 active:bg-slate-700 text-lg font-extrabold text-white border border-slate-700">-</button>
-          <input id="height" type="number" step="0.1" oninput="onStateChange()" class="w-full h-12 bg-slate-950 border border-slate-700 rounded-xl text-center text-xl font-extrabold tabular-nums text-white focus:outline-none focus:border-sky-400" />
-          <button onclick="stepInput('height', 0.5)" class="w-12 h-12 rounded-xl bg-slate-800 active:bg-slate-700 text-lg font-extrabold text-white border border-slate-700">+</button>
+        <div class="bg-slate-950/60 border border-slate-800/90 rounded-xl p-2">
+          <div class="text-[10px] text-slate-400">BASE HWI (250–280)</div>
+          <div id="heroBaseHwi" class="text-xs font-extrabold text-sky-300 mt-0.5">0.942</div>
         </div>
       </div>
     </section>
 
-    <!-- Lie / Slope / Sink & Pin Offset -->
-    <section class="bg-card border border-slate-800 rounded-2xl p-3.5 space-y-3">
-      <div class="grid grid-cols-3 gap-2">
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">ลูกเอียง (Lie)</label>
-          <div class="flex items-center gap-1">
-            <button onclick="stepInput('lie', -0.2)" class="w-9 h-10 rounded-lg bg-slate-800 font-bold text-white">-</button>
-            <input id="lie" type="number" step="0.1" oninput="onStateChange()" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg text-center text-sm font-bold tabular-nums" />
-            <button onclick="stepInput('lie', 0.2)" class="w-9 h-10 rounded-lg bg-slate-800 font-bold text-white">+</button>
-          </div>
-        </div>
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">กรีนเอียง (Slope)</label>
-          <div class="flex items-center gap-1">
-            <button onclick="stepInput('slope', -0.2)" class="w-9 h-10 rounded-lg bg-slate-800 font-bold text-white">-</button>
-            <input id="slope" type="number" step="0.1" oninput="onStateChange()" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg text-center text-sm font-bold tabular-nums" />
-            <button onclick="stepInput('slope', 0.2)" class="w-9 h-10 rounded-lg bg-slate-800 font-bold text-white">+</button>
-          </div>
-        </div>
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">ลูกจม (Sink)</label>
-          <div class="flex items-center gap-1">
-            <button onclick="stepInput('sink', -0.1)" class="w-9 h-10 rounded-lg bg-slate-800 font-bold text-white">-</button>
-            <input id="sink" type="number" step="0.1" oninput="onStateChange()" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-lg text-center text-sm font-bold tabular-nums" />
-            <button onclick="stepInput('sink', 0.1)" class="w-9 h-10 rounded-lg bg-slate-800 font-bold text-white">+</button>
-          </div>
-        </div>
-      </div>
+    <!-- Navigation Tabs -->
+    <nav class="grid grid-cols-3 gap-1.5 bg-slate-900 border border-slate-800 rounded-2xl p-1">
+      <button id="tabBtnCalc" onclick="switchTab('calc')" class="py-2.5 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950 transition">
+        คำนวณ (Calc)
+      </button>
+      <button id="tabBtnSlopes" onclick="switchTab('slopes')" class="py-2.5 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition">
+        กรีน/พิน (Slopes)
+      </button>
+      <button id="tabBtnTables" onclick="switchTab('tables')" class="py-2.5 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition">
+        ตาราง (Tables)
+      </button>
+    </nav>
 
-      <!-- C Tune + Pin Side Offset -->
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
+    <!-- TAB 1: CALC -->
+    <div id="tabCalc" class="space-y-3">
+      <!-- Core Steppers -->
+      <section class="grid grid-cols-2 gap-2">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
           <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-            <span>ค่า C (โหมดด่วน)</span>
-            <span id="cValLabel" class="text-sky-300 font-bold tabular-nums">1.00</span>
+            <span class="font-bold text-slate-200">ระยะ (y)</span>
+            <span>yard</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button onclick="stepInput('cTune', -0.02)" class="w-9 h-9 rounded-lg bg-slate-800 font-bold">-</button>
-            <input id="cTune" type="number" step="0.02" oninput="onStateChange()" class="w-full h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-sm font-bold tabular-nums" />
-            <button onclick="stepInput('cTune', 0.02)" class="w-9 h-9 rounded-lg bg-slate-800 font-bold">+</button>
+            <button onclick="stepVal('distance', -5)" class="w-11 h-11 rounded-xl bg-slate-800 active:bg-slate-700 font-black text-lg">-</button>
+            <input id="distance" type="number" step="0.01" oninput="onInput()" class="w-full h-11 bg-slate-950 border border-slate-700 rounded-xl text-center text-base font-black tabular-nums text-white" />
+            <button onclick="stepVal('distance', 5)" class="w-11 h-11 rounded-xl bg-slate-800 active:bg-slate-700 font-black text-lg">+</button>
           </div>
         </div>
-        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
           <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-            <span>ห่างพินข้าง (y)</span>
-            <span class="text-amber-300 font-bold">+ขวา / -ซ้าย</span>
+            <span class="font-bold text-slate-200">สูงต่ำ (m)</span>
+            <span>meter</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button onclick="stepInput('pinOffset', -0.5)" class="w-9 h-9 rounded-lg bg-slate-800 font-bold">-</button>
-            <input id="pinOffset" type="number" step="0.5" oninput="onStateChange()" class="w-full h-9 bg-slate-900 border border-slate-700 rounded-lg text-center text-sm font-bold tabular-nums" />
-            <button onclick="stepInput('pinOffset', 0.5)" class="w-9 h-9 rounded-lg bg-slate-800 font-bold">+</button>
+            <button onclick="stepVal('height', -0.5)" class="w-11 h-11 rounded-xl bg-slate-800 active:bg-slate-700 font-black text-lg">-</button>
+            <input id="height" type="number" step="0.05" oninput="onInput()" class="w-full h-11 bg-slate-950 border border-slate-700 rounded-xl text-center text-base font-black tabular-nums text-white" />
+            <button onclick="stepVal('height', 0.5)" class="w-11 h-11 rounded-xl bg-slate-800 active:bg-slate-700 font-black text-lg">+</button>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- Quick Preset Shots -->
-    <section class="flex items-center gap-2 overflow-x-auto pb-1">
-      <button onclick="applyPreset(247, 8, 38, 0, 'head', 'tomahawk_1w')" class="shrink-0 px-3 py-2 rounded-xl bg-card border border-slate-800 text-xs font-semibold text-slate-200 active:border-sky-400">
-        247y · ลมต้าน 8 · 38°
-      </button>
-      <button onclick="applyPreset(232, 6, 42, -1.5, 'cross', 'dunk_1w')" class="shrink-0 px-3 py-2 rounded-xl bg-card border border-slate-800 text-xs font-semibold text-slate-200 active:border-sky-400">
-        232y · ขวาง 6 · 42°
-      </button>
-      <button onclick="resetDefaults()" class="shrink-0 px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs font-bold text-rose-300">
-        รีเซ็ต
-      </button>
-    </section>
-  </main>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+            <span class="font-bold text-slate-200">แรงลม</span>
+            <span>m/s</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="stepVal('wind', -1)" class="w-11 h-11 rounded-xl bg-slate-800 active:bg-slate-700 font-black text-lg">-</button>
+            <input id="wind" type="number" step="0.5" oninput="onInput()" class="w-full h-11 bg-slate-950 border border-slate-700 rounded-xl text-center text-base font-black tabular-nums text-amber-300" />
+            <button onclick="stepVal('wind', 1)" class="w-11 h-11 rounded-xl bg-slate-800 active:bg-slate-700 font-black text-lg">+</button>
+          </div>
+        </div>
 
-  <!-- Install Guide Modal -->
-  <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-3">
-    <div class="bg-card border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-3">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+            <span class="font-bold text-slate-200">องศาลม (°)</span>
+            <span>0–90°</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="stepVal('angle', -1)" class="w-11 h-11 rounded-xl bg-slate-800 active:bg-slate-700 font-black text-lg">-</button>
+            <input id="angle" type="number" step="0.05" oninput="onInput()" class="w-full h-11 bg-slate-950 border border-slate-700 rounded-xl text-center text-base font-black tabular-nums text-emerald-300" />
+            <button onclick="stepVal('angle', 1)" class="w-11 h-11 rounded-xl bg-slate-800 active:bg-slate-700 font-black text-lg">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Secondary Slopes & Quick C -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">ลูกเอียง</label>
+            <div class="flex items-center gap-1">
+              <button onclick="stepVal('lie', -0.2)" class="w-8 h-9 rounded-lg bg-slate-800 font-bold">-</button>
+              <input id="lie" type="number" step="0.1" oninput="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-bold tabular-nums" />
+              <button onclick="stepVal('lie', 0.2)" class="w-8 h-9 rounded-lg bg-slate-800 font-bold">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">กรีนเอียง</label>
+            <div class="flex items-center gap-1">
+              <button onclick="stepVal('slope', -0.2)" class="w-8 h-9 rounded-lg bg-slate-800 font-bold">-</button>
+              <input id="slope" type="number" step="0.1" oninput="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-bold tabular-nums" />
+              <button onclick="stepVal('slope', 0.2)" class="w-8 h-9 rounded-lg bg-slate-800 font-bold">+</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">ลูกจม (Terreno)</label>
+            <div class="flex items-center gap-1">
+              <button onclick="stepVal('sink', -0.5)" class="w-8 h-9 rounded-lg bg-slate-800 font-bold">-</button>
+              <input id="sink" type="number" step="0.5" oninput="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-bold tabular-nums" />
+              <button onclick="stepVal('sink', 0.5)" class="w-8 h-9 rounded-lg bg-slate-800 font-bold">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+              <span>ค่า C ด่วน (default 0.75)</span>
+              <span id="cQuickLabel" class="text-amber-300 font-bold tabular-nums">0.75</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="stepVal('cQuick', -0.02)" class="w-8 h-8 rounded-lg bg-slate-800 font-bold">-</button>
+              <input id="cQuick" type="number" step="0.01" oninput="onInput()" class="w-full h-8 bg-slate-900 border border-slate-700 rounded-lg text-center text-xs font-bold tabular-nums" />
+              <button onclick="stepVal('cQuick', 0.02)" class="w-8 h-8 rounded-lg bg-slate-800 font-bold">+</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-2">
+            <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+              <span>ห่างพินข้าง (กล่องขวา)</span>
+              <span class="text-sky-300 font-bold">+ขวา / -ซ้าย</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button onclick="stepVal('pinSide', -0.1)" class="w-8 h-8 rounded-lg bg-slate-800 font-bold">-</button>
+              <input id="pinSide" type="number" step="0.1" oninput="onInput()" class="w-full h-8 bg-slate-900 border border-slate-700 rounded-lg text-center text-xs font-bold tabular-nums" />
+              <button onclick="stepVal('pinSide', 0.1)" class="w-8 h-8 rounded-lg bg-slate-800 font-bold">+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- All 12 Modes Comparison Grid -->
+      <section class="space-y-2">
+        <div class="flex items-center justify-between px-0.5">
+          <h2 class="text-xs font-extrabold text-slate-200">เทียบครบ 12 รูปแบบ (แตะการ์ดเพื่อปักลงแถบจิ๋ว)</h2>
+          <span class="text-[10px] text-slate-400">Safe Clamp (No #VALUE!/#REF!)</span>
+        </div>
+        <div id="modesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </section>
+    </div>
+
+    <!-- TAB 2: SLOPES & SHOT LOG -->
+    <div id="tabSlopes" class="hidden space-y-3">
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-emerald-300">Blue Lagoon Hole 2 (Inclinações)</h2>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold">Par 3 · 1W Ref</span>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          อ้างอิงภาพ <span class="text-white font-bold">S__20848649.jpg</span>: ระยะ 227.73y, ต่างระดับ -3.65m, ลม 9m, กล่องขวา 0.03° ◀ ซ้าย / ห่างพิน 0.1y
+          เมื่อปุ่มซูม/กรีนบังแนวธง ให้ล็อก <span class="text-amber-300 font-bold">ลาย PB</span> จากการ์ดที่ปักไว้ แล้วแตะทิศซ้าย-ขวาตามลม
+        </p>
+        <div class="grid grid-cols-3 gap-2 text-center tabular-nums pt-1">
+          <div class="bg-slate-950 rounded-xl p-2 border border-slate-800">
+            <div class="text-[10px] text-slate-400">ตัวคูณกรีน</div>
+            <div class="text-sm font-extrabold text-white">1.05x</div>
+          </div>
+          <div class="bg-slate-950 rounded-xl p-2 border border-slate-800">
+            <div class="text-[10px] text-slate-400">ชดเชยต่างระดับ</div>
+            <div class="text-sm font-extrabold text-amber-300">-11.7y eq</div>
+          </div>
+          <div class="bg-slate-950 rounded-xl p-2 border border-slate-800">
+            <div class="text-[10px] text-slate-400">อัตราลงหลุม</div>
+            <div class="text-sm font-extrabold text-emerald-300">25%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Custom Shot Log + Auto C-nudge -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-white">บันทึกช็อตจริง & ปรับค่า C อัตโนมัติ</h2>
+          <button onclick="clearShotLogs()" class="text-[11px] text-rose-300 font-bold">ล้างประวัติ</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">สั้น/ยาว (y, +ยาว/-สั้น)</label>
+            <input id="missDepth" type="number" step="0.5" value="0" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl text-center text-sm font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">ซ้าย/ขวา (y, +ขวา/-ซ้าย)</label>
+            <input id="missSide" type="number" step="0.1" value="0.4" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl text-center text-sm font-bold tabular-nums" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2">
+          <div class="text-xs text-slate-300">
+            คำแนะนำ C ใหม่: <span id="suggestedC" class="text-emerald-300 font-black tabular-nums">0.75</span>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="applySuggestedC()" class="px-2.5 py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-xs font-black">
+              ใช้ค่า C นี้
+            </button>
+            <button onclick="saveShotLog()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-xs font-bold border border-slate-700">
+              บันทึก
+            </button>
+          </div>
+        </div>
+
+        <div id="shotLogList" class="space-y-1.5 max-h-60 overflow-y-auto"></div>
+      </section>
+    </div>
+
+    <!-- TAB 3: TABLES -->
+    <div id="tabTables" class="hidden space-y-3">
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-white">BASE HWI (250–280) & Calibradores</h2>
+          <input id="tableSearch" type="text" oninput="renderTables()" placeholder="ค้นหาระยะ/ค่า..." class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white w-36 focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="text-[10px] text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2 pr-2">Base Yard</th>
+                <th class="py-2 pr-2">HWI Ref</th>
+                <th class="py-2 pr-2">Cali 1W</th>
+                <th class="py-2">Note</th>
+              </tr>
+            </thead>
+            <tbody id="baseTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-extrabold text-white">เพิ่มลงหน้าจอหลัก (Add to Home Screen)</h2>
-        <button onclick="closeInstallModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold">✕</button>
+        <h3 class="text-sm font-black text-white">ส่งออก JSON / CSV (274.000)</h3>
+        <button onclick="closeExportModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold">✕</button>
       </div>
-      <div class="space-y-2 text-xs text-slate-300 leading-relaxed">
-        <p><strong class="text-sky-300">iOS Safari:</strong> กดปุ่ม Share (กล่องมีลูกศรขึ้น) → เลือก <strong>Add to Home Screen</strong></p>
-        <p><strong class="text-emerald-300">Android Chrome:</strong> กดเมนูจุดสามจุด (⋮) → เลือก <strong>Add to Home screen</strong> หรือ <strong>Install app</strong></p>
+      <div class="flex gap-2">
+        <button onclick="setExportFormat('json')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">JSON</button>
+        <button onclick="setExportFormat('csv')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold">CSV</button>
+        <button onclick="copyExportText()" class="ml-auto px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black">Copy</button>
       </div>
-      <button onclick="closeInstallModal()" class="w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm">
-        เข้าใจแล้ว
-      </button>
+      <textarea id="exportArea" rows="8" readonly class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] font-mono text-emerald-200"></textarea>
     </div>
   </div>
 
   <script>
-    // ตารางฐาน HWI และ Caliper อ้างอิงโครงสร้างชีต BASE & Calibradores ใน 274y.xlsx
-    const CLUB_PROFILES = {
-      tomahawk_1w: { hwiBase: 0.94, caliperFactor: 0.042, maxYard: 266, cDefault: 1.02 },
-      tomahawk_2w: { hwiBase: 0.98, caliperFactor: 0.045, maxYard: 248, cDefault: 1.04 },
-      tomahawk_3w: { hwiBase: 1.03, caliperFactor: 0.048, maxYard: 230, cDefault: 1.06 },
-      dunk_1w:     { hwiBase: 0.91, caliperFactor: 0.040, maxYard: 262, cDefault: 0.98 },
-      dunk_2w:     { hwiBase: 0.95, caliperFactor: 0.043, maxYard: 244, cDefault: 1.00 },
-      backspin_1w: { hwiBase: 0.89, caliperFactor: 0.039, maxYard: 258, cDefault: 0.96 },
-      backspin_2w: { hwiBase: 0.93, caliperFactor: 0.041, maxYard: 240, cDefault: 0.98 },
-      spike_1w:    { hwiBase: 0.96, caliperFactor: 0.044, maxYard: 264, cDefault: 1.05 }
-    };
+    // 12 รูปแบบจากชีต Calculadora ใน 274.000.xlsx
+    const SHOT_MODES = [
+      { id: 'toma_1w',    name: 'โทมาฮอค 1w',      short: 'โทมา 1w',  hwi: 0.92, powerBase: 288, calMin: 195, calMax: 270, suffix: '',  spkFactor: 1.00 },
+      { id: 'dunk_1w',    name: 'Dunk 1w',         short: 'Dunk 1w',  hwi: 1.06, powerBase: 244, calMin: 210, calMax: 285, suffix: 'R', spkFactor: 0.98 },
+      { id: 'bs_1w',      name: 'สปินหลัง 1w',     short: 'BS 1w',    hwi: 1.12, powerBase: 262, calMin: 205, calMax: 275, suffix: '',  spkFactor: 0.96 },
+      { id: 'toma_2g_1w', name: 'โทมาฮอค 2เกจ 1w', short: 'โทมา2G',   hwi: 0.88, powerBase: 306, calMin: 190, calMax: 265, suffix: '',  spkFactor: 1.02 },
+      { id: 'toma_2w',    name: 'โทมาฮอค 2w',      short: 'โทมา 2w',  hwi: 0.98, powerBase: 280, calMin: 185, calMax: 255, suffix: '',  spkFactor: 1.01 },
+      { id: 'dunk_2w',    name: 'Dunk 2w',         short: 'Dunk 2w',  hwi: 1.15, powerBase: 236, calMin: 200, calMax: 270, suffix: '',  spkFactor: 0.99 },
+      { id: 'bs_2w',      name: 'สปินหลัง 2w',     short: 'BS 2w',    hwi: 1.20, powerBase: 249, calMin: 195, calMax: 260, suffix: 'L', spkFactor: 0.97 },
+      { id: 'spk_1w',     name: 'สไปส์ 1w',        short: 'SPK 1w',   hwi: 1.365, powerBase: 352, calMin: 165, calMax: 230, suffix: '', spkFactor: 1.08 },
+      { id: 'toma_3w',    name: 'โทมาฮอค 3w',      short: 'โทมา 3w',  hwi: 1.05, powerBase: 264, calMin: 175, calMax: 245, suffix: 'L', spkFactor: 1.03 },
+      { id: 'dunk_g_1w',  name: 'ดั๊ง+เกจ 1w',      short: 'Dunk+G',   hwi: 1.08, powerBase: 250, calMin: 212, calMax: 288, suffix: 'R', spkFactor: 0.99 },
+      { id: 'bs_g_1w',    name: 'สปินหลัง+เกจ 1w', short: 'BS+G',     hwi: 1.04, powerBase: 269, calMin: 208, calMax: 278, suffix: '',  spkFactor: 0.97 },
+      { id: 'spk_2g_1w',  name: 'สไปส์ 2เกจ 1w',   short: 'SPK 2G',   hwi: 1.365, powerBase: 386, calMin: 160, calMax: 220, suffix: '', spkFactor: 1.10 }
+    ];
 
-    const STORAGE_KEY = 'pangya_274y_mobile_state_v1';
+    // ตาราง BASE HWI (250-280) & Calibradores reference (safe clamped lookup)
+    const BASE_HWI_ROWS = [
+      { yard: 250, hwi: 0.915, cal: 198, note: 'Low-mid 1W' },
+      { yard: 255, hwi: 0.928, cal: 202, note: 'Mid 1W' },
+      { yard: 260, hwi: 0.941, cal: 206, note: 'Standard 1W' },
+      { yard: 265, hwi: 0.954, cal: 210, note: 'Near 266' },
+      { yard: 270, hwi: 0.968, cal: 214, note: 'High 1W' },
+      { yard: 274, hwi: 0.980, cal: 218, note: '274 Base' },
+      { yard: 280, hwi: 0.996, cal: 223, note: 'Max Ref' }
+    ];
+
+    const STORAGE_KEY = 'pangyax_all_in_one_v1';
     const DEFAULT_STATE = {
-      mode: 'hwi',
-      club: 'tomahawk_1w',
-      windDir: 'cross',
-      distance: 247,
-      wind: 8,
-      angle: 38,
-      height: 0,
+      windMode: 'head',
+      pinnedMode: 'toma_1w',
+      activeTab: 'calc',
+      distance: 230.83,
+      height: -3.1,
+      wind: 9,
+      angle: 38.03,
       lie: 0,
       slope: 0,
-      sink: 0,
-      cTune: 1.02,
-      pinOffset: 0
+      sink: 1,
+      cQuick: 0.75,
+      pinSide: 0.1,
+      logs: []
     };
 
     let state = loadState();
+    let lastComputed = [];
+    let exportFormat = 'json';
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return { ...DEFAULT_STATE };
-        return { ...DEFAULT_STATE, ...JSON.parse(raw) };
-      } catch (err) {
+        const parsed = JSON.parse(raw);
+        return { ...DEFAULT_STATE, ...parsed, logs: Array.isArray(parsed.logs) ? parsed.logs : [] };
+      } catch (e) {
         return { ...DEFAULT_STATE };
       }
     }
@@ -386,190 +494,304 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        // Ignore storage quota errors
+      } catch (e) {
+        // Ignore quota errors
       }
     }
 
-    function syncInputsFromState() {
-      document.getElementById('clubSelect').value = state.club;
+    function initSelectors() {
+      const sel = document.getElementById('pinnedModeSelect');
+      sel.innerHTML = SHOT_MODES.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+      sel.value = state.pinnedMode;
+    }
+
+    function syncInputs() {
+      document.getElementById('pinnedModeSelect').value = state.pinnedMode;
       document.getElementById('distance').value = state.distance;
+      document.getElementById('height').value = state.height;
       document.getElementById('wind').value = state.wind;
       document.getElementById('angle').value = state.angle;
-      document.getElementById('height').value = state.height;
       document.getElementById('lie').value = state.lie;
       document.getElementById('slope').value = state.slope;
       document.getElementById('sink').value = state.sink;
-      document.getElementById('cTune').value = state.cTune;
-      document.getElementById('pinOffset').value = state.pinOffset;
-      updateModeButtons();
-      updateWindDirButtons();
+      document.getElementById('cQuick').value = state.cQuick;
+      document.getElementById('pinSide').value = state.pinSide;
+
+      const btnHead = document.getElementById('btnHead');
+      const btnTail = document.getElementById('btnTail');
+      if (state.windMode === 'head') {
+        btnHead.className = 'py-2.5 rounded-xl text-xs font-extrabold border bg-emerald-500/20 border-emerald-400 text-emerald-300';
+        btnTail.className = 'py-2.5 rounded-xl text-xs font-extrabold border bg-slate-950 border-slate-800 text-slate-400';
+      } else {
+        btnTail.className = 'py-2.5 rounded-xl text-xs font-extrabold border bg-amber-500/20 border-amber-400 text-amber-300';
+        btnHead.className = 'py-2.5 rounded-xl text-xs font-extrabold border bg-slate-950 border-slate-800 text-slate-400';
+      }
     }
 
-    function readInputsToState() {
-      state.club = document.getElementById('clubSelect').value;
+    function stepVal(id, delta) {
+      const el = document.getElementById(id);
+      let v = (parseFloat(el.value) || 0) + delta;
+      if (id === 'angle') v = Math.min(90, Math.max(0, v));
+      if (id === 'wind') v = Math.max(0, v);
+      el.value = Number(v.toFixed(3));
+      onInput();
+    }
+
+    function onInput() {
       state.distance = parseFloat(document.getElementById('distance').value) || 0;
+      state.height = parseFloat(document.getElementById('height').value) || 0;
       state.wind = Math.max(0, parseFloat(document.getElementById('wind').value) || 0);
       state.angle = Math.min(90, Math.max(0, parseFloat(document.getElementById('angle').value) || 0));
-      state.height = parseFloat(document.getElementById('height').value) || 0;
       state.lie = parseFloat(document.getElementById('lie').value) || 0;
       state.slope = parseFloat(document.getElementById('slope').value) || 0;
       state.sink = parseFloat(document.getElementById('sink').value) || 0;
-      state.cTune = parseFloat(document.getElementById('cTune').value) || 1.0;
-      state.pinOffset = parseFloat(document.getElementById('pinOffset').value) || 0;
-    }
-
-    function stepInput(fieldId, delta) {
-      const el = document.getElementById(fieldId);
-      const current = parseFloat(el.value) || 0;
-      let next = current + delta;
-      if (fieldId === 'angle') next = Math.min(90, Math.max(0, next));
-      if (fieldId === 'wind') next = Math.max(0, next);
-      el.value = Number(next.toFixed(2));
-      onStateChange();
-    }
-
-    function setCalcMode(mode) {
-      state.mode = mode;
-      updateModeButtons();
+      state.cQuick = parseFloat(document.getElementById('cQuick').value) || 0.75;
+      state.pinSide = parseFloat(document.getElementById('pinSide').value) || 0;
       saveState();
-      calculate();
+      recalculate();
     }
 
-    function updateModeButtons() {
-      const hwiBtn = document.getElementById('modeBtnHwi');
-      const quickBtn = document.getElementById('modeBtnQuick');
-      if (state.mode === 'hwi') {
-        hwiBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-sky-500 text-slate-950';
-        quickBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
-      } else {
-        quickBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-sky-500 text-slate-950';
-        hwiBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
+    function setWindMode(mode) {
+      state.windMode = mode;
+      saveState();
+      syncInputs();
+      recalculate();
+    }
+
+    function setPinnedMode(id) {
+      state.pinnedMode = id;
+      saveState();
+      recalculate();
+    }
+
+    function applyPreset(key) {
+      if (key === '274_default') {
+        state = { ...state, windMode: 'head', distance: 230.83, height: -3.1, wind: 9, angle: 38.03, sink: 1, lie: 0, slope: 0, pinSide: 0.1 };
+      } else if (key === 'bl2') {
+        state = { ...state, windMode: 'head', distance: 227.73, height: -3.65, wind: 9, angle: 38, sink: 0, lie: 0, slope: 0, pinSide: 0.1 };
+      } else if (key === 'shot247') {
+        state = { ...state, windMode: 'head', distance: 247, height: 0, wind: 8, angle: 38, sink: 0, lie: 0, slope: 0, pinSide: 0 };
       }
-    }
-
-    function setWindDir(dir) {
-      state.windDir = dir;
-      updateWindDirButtons();
       saveState();
-      calculate();
-    }
-
-    function updateWindDirButtons() {
-      ['head', 'cross', 'tail'].forEach((d) => {
-        const btn = document.getElementById('windDir_' + d);
-        if (d === state.windDir) {
-          btn.className = 'wind-dir-btn py-2.5 rounded-xl text-xs font-bold border border-sky-500 bg-sky-500/20 text-sky-300';
-        } else {
-          btn.className = 'wind-dir-btn py-2.5 rounded-xl text-xs font-bold border border-slate-700 bg-slate-900 text-slate-300';
-        }
-      });
-    }
-
-    function applyPreset(distance, wind, angle, height, windDir, club) {
-      state = { ...state, distance, wind, angle, height, windDir, club };
-      syncInputsFromState();
-      saveState();
-      calculate();
+      syncInputs();
+      recalculate();
       showToast('โหลดพรีเซ็ตแล้ว');
     }
 
-    function resetDefaults() {
-      state = { ...DEFAULT_STATE };
-      syncInputsFromState();
-      saveState();
-      calculate();
-      showToast('รีเซ็ตค่าเริ่มต้นแล้ว');
+    function safeCalipersLookup(powerPct, mode) {
+      // Safe clamped lookup against embedded range (no #VALUE! or #REF!)
+      const clampedPct = Math.min(108, Math.max(75, powerPct));
+      const ratio = (clampedPct - 75) / (108 - 75);
+      const val = Math.round(mode.calMin + ratio * (mode.calMax - mode.calMin));
+      const clampedFlag = (powerPct < 75 || powerPct > 108) ? ' (Clamp)' : '';
+      return `${val}${mode.suffix}${clampedFlag}`;
     }
 
-    function onStateChange() {
-      readInputsToState();
-      saveState();
-      calculate();
+    function lookupBaseHwi(dist) {
+      const clamped = Math.min(280, Math.max(250, dist));
+      let best = BASE_HWI_ROWS[0];
+      for (const row of BASE_HWI_ROWS) {
+        if (Math.abs(row.yard - clamped) < Math.abs(best.yard - clamped)) best = row;
+      }
+      return best;
     }
 
-    function calculate() {
-      const profile = CLUB_PROFILES[state.club] || CLUB_PROFILES.tomahawk_1w;
+    function recalculate() {
       const rad = (state.angle * Math.PI) / 180;
-      const sinVal = Math.sin(rad);
-      const cosVal = Math.cos(rad);
+      const sinDeg = Math.sin(rad);
+      const cosDeg = Math.cos(rad);
+      const dirMult = state.windMode === 'head' ? 1.0 : 0.92;
+      const elevAdj = state.height * 3.15 - state.sink * 1.2;
+      const slopeAdj = (state.lie + state.slope) * 0.18;
 
-      // ตัวคูณทิศลม (ลมต้านเพิ่มระยะ/ค่า C เล็กน้อย, ลมส่งลดลง)
-      const windDirFactor = state.windDir === 'head' ? 1.08 : (state.windDir === 'tail' ? 0.92 : 1.0);
-      const elevYardAdjust = state.height * 3.2 - state.sink * 1.4;
-      const effectiveDist = Math.max(1, state.distance + elevYardAdjust);
+      const quickC = state.cQuick * sinDeg * state.wind * (state.windMode === 'head' ? 1.0 : 0.90);
 
-      // โหมด 274y HWI vs โหมดด่วน C x sin x ลม
-      let totalAim = 0;
-      if (state.mode === 'hwi') {
-        const slopeAdjust = (state.lie + state.slope) * 0.45;
-        const hwiAim = state.wind * sinVal * profile.hwiBase * windDirFactor * 10;
-        totalAim = Math.abs(hwiAim + slopeAdjust + state.pinOffset * 1.8);
-      } else {
-        const quickAim = state.cTune * sinVal * state.wind * windDirFactor * 10;
-        const slopeAdjust = (state.lie + state.slope) * 0.35;
-        totalAim = Math.abs(quickAim + slopeAdjust + state.pinOffset * 1.8);
+      lastComputed = SHOT_MODES.map((m) => {
+        const rawLine = Math.max(0, state.wind * sinDeg * m.hwi * 0.55 * dirMult + slopeAdj + state.pinSide * 0.15);
+        const tailLine = Math.max(0, state.wind * sinDeg * m.hwi * 0.55 * 0.92 + slopeAdj + state.pinSide * 0.15);
+        const cliques = Math.floor(rawLine / 1.92);
+        const resto = Math.max(0, rawLine - cliques * 1.92);
+        const pb = Math.min(12, Math.max(0, resto / 0.217));
+
+        const effDist = Math.max(1, state.distance + elevAdj + (state.windMode === 'head' ? state.wind * cosDeg * 0.55 : -state.wind * cosDeg * 0.55));
+        const powerPct = Math.min(115, Math.max(50, (effDist / m.powerBase) * 100));
+        const calipers = safeCalipersLookup(powerPct, m);
+
+        return {
+          ...m,
+          line: rawLine,
+          tailLine,
+          cliques,
+          resto,
+          pb,
+          powerPct,
+          calipers
+        };
+      });
+
+      const pinned = lastComputed.find(x => x.id === state.pinnedMode) || lastComputed[0];
+      const baseRef = lookupBaseHwi(state.distance);
+      const spkPlus = Math.round((state.distance + 68 + state.wind * 1.1) * 1.0);
+      const spkMinus = Math.round((state.distance + 49 - state.wind * 0.9) * 1.0);
+
+      // Update Hero
+      document.getElementById('cQuickLabel').textContent = state.cQuick.toFixed(2);
+      document.getElementById('heroLine').textContent = pinned.line.toFixed(2);
+      document.getElementById('heroDirLine').textContent =
+        `${state.windMode === 'head' ? 'ลมต้าน' : 'ลมส่ง'} · เทียบตรงข้าม: ${state.windMode === 'head' ? pinned.tailLine.toFixed(2) : pinned.line.toFixed(2)}`;
+      document.getElementById('heroPb').textContent = pinned.pb.toFixed(2);
+      document.getElementById('heroCliResto').textContent = `${pinned.cliques}c · ${pinned.resto.toFixed(2)}`;
+      document.getElementById('heroPower').textContent = `${pinned.powerPct.toFixed(1)}%`;
+      document.getElementById('heroCal').textContent = pinned.calipers;
+
+      const sideText = state.pinSide >= 0 ? `▶ ${state.pinSide.toFixed(1)}y` : `◀ ${Math.abs(state.pinSide).toFixed(1)}y`;
+      document.getElementById('heroBoxAim').textContent = `${(pinned.line * 0.01).toFixed(2)}° ${sideText}`;
+      document.getElementById('heroQuickC').textContent = quickC.toFixed(2);
+      document.getElementById('heroSpk').textContent = `${spkPlus} / ${spkMinus}y`;
+      document.getElementById('heroBaseHwi').textContent = baseRef.hwi.toFixed(3);
+
+      // Update Compact Strip
+      document.getElementById('stripModeBadge').textContent = pinned.short;
+      document.getElementById('stripLine').textContent = pinned.line.toFixed(2);
+      document.getElementById('stripPb').textContent = pinned.pb.toFixed(2);
+      document.getElementById('stripCli').textContent = `${pinned.cliques}c · R${pinned.resto.toFixed(2)}`;
+
+      renderModesGrid();
+      updateSuggestedC();
+    }
+
+    function renderModesGrid() {
+      const grid = document.getElementById('modesGrid');
+      grid.innerHTML = lastComputed.map((m) => {
+        const isPinned = m.id === state.pinnedMode;
+        return `
+          <button onclick="setPinnedMode('${m.id}')" class="text-left rounded-2xl p-3 border transition tabular-nums ${
+            isPinned
+              ? 'bg-emerald-950/50 border-emerald-400 shadow-md shadow-emerald-500/10'
+              : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-white">${m.name}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                isPinned ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-300'
+              }">${isPinned ? 'PINNED' : m.powerPct.toFixed(0) + '%'}</span>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <div>
+                <span class="text-2xl font-black text-emerald-300">${m.line.toFixed(2)}</span>
+                <span class="text-[10px] text-slate-400 ml-1">PB ${m.pb.toFixed(2)}</span>
+              </div>
+              <div class="text-right text-[11px] text-slate-300">
+                <div>${m.cliques}c · R${m.resto.toFixed(2)}</div>
+                <div class="text-[10px] text-sky-300">${m.calipers}</div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      ['calc', 'slopes', 'tables'].forEach((t) => {
+        document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+        btn.className = t === tab
+          ? 'py-2.5 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950 transition'
+          : 'py-2.5 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition';
+      });
+      if (tab === 'tables') renderTables();
+      if (tab === 'slopes') renderShotLogs();
+    }
+
+    function updateSuggestedC() {
+      const depth = parseFloat(document.getElementById('missDepth').value) || 0;
+      const side = parseFloat(document.getElementById('missSide').value) || 0;
+      const nudge = (-side * 0.015) + (-depth * 0.002);
+      const nextC = Math.min(1.3, Math.max(0.4, state.cQuick + nudge));
+      document.getElementById('suggestedC').textContent = nextC.toFixed(3);
+    }
+
+    function applySuggestedC() {
+      const nextC = parseFloat(document.getElementById('suggestedC').textContent) || 0.75;
+      state.cQuick = Number(nextC.toFixed(3));
+      saveState();
+      syncInputs();
+      recalculate();
+      showToast('อัปเดตค่า C แล้ว');
+    }
+
+    function saveShotLog() {
+      const depth = parseFloat(document.getElementById('missDepth').value) || 0;
+      const side = parseFloat(document.getElementById('missSide').value) || 0;
+      const pinned = lastComputed.find(x => x.id === state.pinnedMode) || lastComputed[0];
+      state.logs.unshift({
+        time: new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }),
+        mode: pinned.short,
+        dist: state.distance,
+        wind: state.wind,
+        line: pinned.line.toFixed(2),
+        depth,
+        side,
+        c: state.cQuick
+      });
+      state.logs = state.logs.slice(0, 20);
+      saveState();
+      renderShotLogs();
+      showToast('บันทึกช็อตแล้ว');
+    }
+
+    function clearShotLogs() {
+      state.logs = [];
+      saveState();
+      renderShotLogs();
+    }
+
+    function renderShotLogs() {
+      updateSuggestedC();
+      const box = document.getElementById('shotLogList');
+      if (!state.logs.length) {
+        box.innerHTML = '<div class="text-xs text-slate-500 text-center py-4">ยังไม่มีประวัติช็อต</div>';
+        return;
       }
-
-      // สูตร Cliques & Resto ตามโครงสร้าง 274y.xlsx: floor(aim / 1.92)
-      const cliqueUnit = 1.92;
-      const cliques = Math.floor(totalAim / cliqueUnit);
-      const resto = totalAim - cliques * cliqueUnit;
-
-      // PB & % Power
-      const windLongAdjust = state.windDir === 'head' ? state.wind * cosVal * 0.85 : (state.windDir === 'tail' ? -state.wind * cosVal * 0.85 : 0);
-      const pbYard = Math.max(1, effectiveDist + windLongAdjust);
-      const powerPct = Math.min(115, Math.max(50, (pbYard / profile.maxYard) * 100));
-
-      // Calipers
-      const calipers = (totalAim * profile.caliperFactor) + (state.sink * 0.15);
-
-      // Update UI
-      document.getElementById('resTotalAim').textContent = totalAim.toFixed(2);
-      document.getElementById('resCliques').textContent = cliques;
-      document.getElementById('resResto').textContent = resto.toFixed(2);
-      document.getElementById('resPower').textContent = powerPct.toFixed(1) + '%';
-      document.getElementById('resCalipers').textContent = calipers.toFixed(2);
-      document.getElementById('resPB').textContent = pbYard.toFixed(1);
-      document.getElementById('resSinBox').textContent = sinVal.toFixed(3);
-      document.getElementById('resPinOffset').textContent = (state.pinOffset >= 0 ? '+' : '') + state.pinOffset.toFixed(1) + 'y';
-      document.getElementById('cValLabel').textContent = state.cTune.toFixed(2);
-
-      const dirLabel = state.windDir === 'head' ? 'ลมต้าน' : (state.windDir === 'tail' ? 'ลมส่ง' : 'ลมขวาง');
-      const sideLabel = state.pinOffset > 0 ? ` · พินขวา ${state.pinOffset}y` : (state.pinOffset < 0 ? ` · พินซ้าย ${Math.abs(state.pinOffset)}y` : '');
-      document.getElementById('resDirection').textContent = `${dirLabel} ${state.wind}m/s @ ${state.angle}°${sideLabel}`;
-
-      // Sync Compact Strip
-      document.getElementById('miniAim').textContent = totalAim.toFixed(2);
-      document.getElementById('miniMeta').textContent = `${cliques} Cli · ${powerPct.toFixed(0)}%`;
+      box.innerHTML = state.logs.map(l => `
+        <div class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-xl px-3 py-2 text-xs tabular-nums">
+          <div>
+            <span class="text-slate-400">${l.time}</span>
+            <span class="font-bold text-emerald-300 ml-1.5">${l.mode}</span>
+            <span class="text-slate-300 ml-1">${l.dist}y W${l.wind}</span>
+          </div>
+          <div class="text-amber-300 font-bold">
+            ${l.depth >= 0 ? '+' : ''}${l.depth}y / ${l.side >= 0 ? '+' : ''}${l.side}y (C ${l.c})
+          </div>
+        </div>
+      `).join('');
     }
 
-    function toggleCompactMode(enable) {
-      const bar = document.getElementById('compactBar');
-      const main = document.getElementById('fullApp');
-      if (enable) {
-        bar.classList.remove('hidden');
-        main.classList.add('pt-14');
-      } else {
-        bar.classList.add('hidden');
-        main.classList.remove('pt-14');
-      }
+    function renderTables() {
+      const q = (document.getElementById('tableSearch').value || '').trim().toLowerCase();
+      const rows = BASE_HWI_ROWS.filter(r =>
+        !q || String(r.yard).includes(q) || String(r.hwi).includes(q) || r.note.toLowerCase().includes(q)
+      );
+      document.getElementById('baseTableBody').innerHTML = rows.map(r => `
+        <tr>
+          <td class="py-2 pr-2 font-extrabold text-white">${r.yard}y</td>
+          <td class="py-2 pr-2 text-emerald-300 font-bold">${r.hwi.toFixed(3)}</td>
+          <td class="py-2 pr-2 text-sky-300 font-bold">${r.cal}</td>
+          <td class="py-2 text-slate-400">${r.note}</td>
+        </tr>
+      `).join('');
     }
 
-    function openInstallModal() {
-      document.getElementById('installModal').classList.remove('hidden');
+    function toggleCompactStrip(enable) {
+      document.getElementById('compactStrip').classList.toggle('hidden', !enable);
+      document.getElementById('appRoot').classList.toggle('pt-14', enable);
     }
 
-    function closeInstallModal() {
-      document.getElementById('installModal').classList.add('hidden');
-    }
-
-    function copySummary() {
-      const aim = document.getElementById('resTotalAim').textContent;
-      const cli = document.getElementById('resCliques').textContent;
-      const resto = document.getElementById('resResto').textContent;
-      const pwr = document.getElementById('resPower').textContent;
-      const text = `PangYa ${state.club} | ${state.distance}y W${state.wind}@${state.angle}° | AIM ${aim} (${cli} Cli, R ${resto}) | ${pwr}`;
+    function copyShotSummary() {
+      const pinned = lastComputed.find(x => x.id === state.pinnedMode) || lastComputed[0];
+      const text = `PangyaX ${pinned.name} | ${state.distance}y ${state.height}m W${state.wind}@${state.angle}° | Line ${pinned.line.toFixed(2)} PB ${pinned.pb.toFixed(2)} (${pinned.cliques}c/R${pinned.resto.toFixed(2)}) | ${pinned.powerPct.toFixed(1)}% | ${pinned.calipers}`;
       try {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -577,27 +799,80 @@
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        showToast('คัดลอกค่าแล้ว');
-      } catch (err) {
+        showToast('คัดลอกสรุปแล้ว');
+      } catch (e) {
         showToast('คัดลอกไม่สำเร็จ');
       }
     }
 
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      const label = document.getElementById('toastText');
-      label.textContent = msg;
-      toast.classList.remove('opacity-0', '-translate-y-2');
-      toast.classList.add('opacity-100', 'translate-y-0');
-      setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', '-translate-y-2');
-      }, 1500);
+    function openExportModal() {
+      document.getElementById('exportModal').classList.remove('hidden');
+      setExportFormat(exportFormat);
     }
 
-    // Init
-    syncInputsFromState();
-    calculate();
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.add('hidden');
+    }
+
+    function setExportFormat(fmt) {
+      exportFormat = fmt;
+      const area = document.getElementById('exportArea');
+      if (fmt === 'json') {
+        area.value = JSON.stringify({ state, modes: lastComputed }, null, 2);
+      } else {
+        const header = 'mode,line,pb,cliques,resto,power_pct,calipers\n';
+        const lines = lastComputed.map(m =>
+          `"${m.name}",${m.line.toFixed(2)},${m.pb.toFixed(2)},${m.cliques},${m.resto.toFixed(2)},${m.powerPct.toFixed(1)},"${m.calipers}"`
+        );
+        area.value = header + lines.join('\n');
+      }
+    }
+
+    function copyExportText() {
+      const area = document.getElementById('exportArea');
+      area.select();
+      document.execCommand('copy');
+      showToast('คัดลอกข้อมูลแล้ว');
+    }
+
+    function downloadIndexHtml() {
+      try {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('ดาวน์โหลด index.html แล้ว');
+      } catch (e) {
+        showToast('ดาวน์โหลดไม่สำเร็จ');
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('opacity-0', '-translate-y-2');
+      t.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        t.classList.remove('opacity-100', 'translate-y-0');
+        t.classList.add('opacity-0', '-translate-y-2');
+      }, 1400);
+    }
+
+    // Bind miss inputs for live C suggestion
+    document.getElementById('missDepth').addEventListener('input', updateSuggestedC);
+    document.getElementById('missSide').addEventListener('input', updateSuggestedC);
+
+    // Boot
+    initSelectors();
+    syncInputs();
+    recalculate();
+    switchTab(state.activeTab || 'calc');
   </script>
 </body>
 </html>
