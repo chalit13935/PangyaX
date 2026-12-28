@@ -1,276 +1,1010 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" class="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0b101b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>PangyaX 274.000 Calculator</title>
-<style>
-  :root {
-    --bg: #0b101b;
-    --card: #121a2b;
-    --card-2: #18233a;
-    --border: #273756;
-    --text: #e6edf7;
-    --muted: #8fa3c2;
-    --accent: #2dd4bf;
-    --accent-2: #38bdf8;
-    --warn: #fbbf24;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    padding: 10px 10px 44px;
-  }
-  .wrap { max-width: 720px; margin: 0 auto; }
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-    padding: 10px 12px; position: sticky; top: 6px; z-index: 20;
-  }
-  .brand { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
-  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(45,212,191,.14); color: var(--accent); border: 1px solid rgba(45,212,191,.35); }
-  .btns { display: flex; gap: 6px; }
-  button, select, input {
-    background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 10px; font-size: 14px; padding: 8px 10px;
-  }
-  button { cursor: pointer; font-weight: 600; }
-  button.primary { background: rgba(45,212,191,.18); border-color: var(--accent); color: var(--accent); }
-  .wind-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
-  .wind-btn { padding: 11px; font-size: 14px; border-radius: 12px; }
-  .wind-btn.active { background: rgba(45,212,191,.2); border-color: var(--accent); color: var(--accent); }
-  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-  .presets button { font-size: 12px; padding: 6px 10px; }
-  .hero {
-    background: linear-gradient(180deg, #132238, #101829);
-    border: 1px solid var(--accent); border-radius: 16px; padding: 14px; margin-bottom: 10px;
-  }
-  .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-  .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; }
-  .kpi-stack { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .kpi { background: rgba(11,16,27,.65); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
-  .kpi .lbl { font-size: 11px; color: var(--muted); }
-  .kpi .val { font-size: 20px; font-weight: 800; margin-top: 2px; color: var(--accent); }
-  .line-big { font-size: 40px; font-weight: 900; line-height: 1.05; }
-  .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
-  .tab.active { background: var(--accent); color: #061018; border-color: var(--accent); }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
-  .inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .field { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px; }
-  .field-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-  .stepper { display: grid; grid-template-columns: 42px 1fr 42px; gap: 6px; }
-  .stepper input { text-align: center; font-weight: 700; font-size: 16px; width: 100%; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
-  th { color: var(--muted); font-weight: 600; }
-  .compact-bar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-    background: #0d1526; border-top: 1px solid var(--accent);
-    padding: 8px 12px; display: none; justify-content: space-between; align-items: center; gap: 8px;
-  }
-  .compact-bar.show { display: flex; }
-  .hidden { display: none; }
-  @media (max-width: 600px) { .grid-2, .inputs-grid { grid-template-columns: 1fr; } }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PangyaX Calc" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23064e3b'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%2310b981' fill-opacity='0.25' stroke='%2334d399' stroke-width='3'/%3E%3Cpath d='M32 14v24m0 0l10-7m-10 7l-10-7' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <title>PangyaX All-in-One Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    body {
+      background-color: #070d12;
+      color: #f1f5f9;
+      font-family: "Noto Sans Thai", Inter, sans-serif;
+      overscroll-behavior-y: contain;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .glass {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 13, 18, 0.92);
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
 </head>
-<body>
-<div class="wrap">
-  <div class="topbar">
-    <div class="brand">PX Calc <span class="badge">274.000 Exact</span></div>
-    <div class="btns">
-      <button id="btnCompact">แถบจิ๋ว</button>
-      <button id="btnReset">รีเซ็ต</button>
+<body class="min-h-screen pb-28 selection:bg-emerald-500/30">
+  <!-- Toast Notification (แทน alert/confirm) -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-200">
+    <div id="toastText" class="px-4 py-2 rounded-full bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/30">
+      คัดลอกแล้ว
     </div>
   </div>
 
-  <div class="wind-toggle">
-    <button class="wind-btn active" id="btnHead" onclick="setWind('headwind')">ลมต้าน (Headwind)</button>
-    <button class="wind-btn" id="btnTail" onclick="setWind('tailwind')">ลมส่ง (Tailwind)</button>
-  </div>
-
-  <div class="presets">
-    <button class="primary" onclick="applyPreset(230.83,9,-3.1,38.03,0,0,1)">เคสไฟล์ 274.000 (230.83y)</button>
-    <button onclick="applyPreset(227.73,9,-3.65,38,0,0,1)">BL#2 (227.73y)</button>
-    <button onclick="applyPreset(247,8,-3.41,38,0,0,1)">247y / 38° / 8</button>
-  </div>
-
-  <div class="hero">
-    <div class="hero-top">
-      <select id="modeSelect" onchange="render()"></select>
-      <button class="primary" onclick="copySummary()">Copy สรุป</button>
-    </div>
-    <div class="grid-2">
-      <div class="kpi">
-        <div class="lbl">ลายทั้งหมด (Total Line)</div>
-        <div class="line-big" id="outLine">-</div>
-        <div class="sub" id="outExactNote">อิงชีต Calculadora (274.000.xlsx)</div>
-        <div class="sub" id="outSpinRow">สปิน: -</div>
+  <!-- Top Compact Overlay Strip -->
+  <div id="topCompactStrip" class="hidden fixed top-0 inset-x-0 z-40 glass border-b border-emerald-400/40 px-3 py-2">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 tabular-nums">
+        <span id="stripModeBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold shrink-0">Dunk 1w</span>
+        <span id="stripLine" class="text-xl font-black text-white">3.29</span>
+        <span class="text-[11px] text-slate-400 shrink-0">PB</span>
+        <span id="stripPb" class="text-sm font-extrabold text-amber-300 shrink-0">6.29</span>
+        <span id="stripReach" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold shrink-0">ตีถึง</span>
       </div>
-      <div class="kpi-stack">
-        <div class="kpi"><div class="lbl">PB (Resto/0.217)</div><div class="val" id="outPB">-</div></div>
-        <div class="kpi"><div class="lbl">Cliques / Resto</div><div class="val" id="outCR">-</div></div>
-        <div class="kpi"><div class="lbl">% เกจ / Força</div><div class="val" id="outPct">-</div></div>
-        <div class="kpi"><div class="lbl">คาลิเปอร์</div><div class="val" id="outCal">-</div></div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="copyShotSummary()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-xs font-bold text-emerald-300 border border-slate-700">
+          Copy
+        </button>
+        <button onclick="toggleCompactBar(false)" class="px-2.5 py-1.5 rounded-lg bg-emerald-400 active:bg-emerald-300 text-xs font-black text-slate-950">
+          ขยาย
+        </button>
       </div>
     </div>
-    <div class="kpi-stack" style="margin-top:8px;grid-template-columns:repeat(3,1fr);">
-      <div class="kpi"><div class="lbl">ด่วน C×sin×ลม</div><div class="val" id="outQuick" style="font-size:16px;color:var(--accent-2);">-</div></div>
-      <div class="kpi"><div class="lbl">เทียบพินข้าง</div><div class="val" id="outPinSide" style="font-size:16px;color:var(--text);">-</div></div>
-      <div class="kpi"><div class="lbl">BASE HWI (1.0)</div><div class="val" id="outHwi" style="font-size:16px;color:var(--warn);">-</div></div>
+  </div>
+
+  <!-- Bottom Compact Bar (โหมดแถบจิ๋วด้านล่างตามคำขอ) -->
+  <div id="bottomCompactBar" class="hidden fixed bottom-0 inset-x-0 z-40 glass border-t border-emerald-400/50 px-3 py-2.5">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2 tabular-nums">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span id="botMode" class="text-xs font-black text-emerald-300 truncate">Dunk 1w</span>
+          <span id="botStatus" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">BASE</span>
+        </div>
+        <div class="text-xs text-slate-300">
+          ลาย <strong id="botLine" class="text-white text-sm">3.29</strong> ·
+          PB <strong id="botPb" class="text-amber-300">6.29</strong> ·
+          <span id="botAnglePin" class="text-sky-300">0.08° / 0.3y</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="copyShotSummary()" class="px-2.5 py-2 rounded-xl bg-slate-800 text-emerald-300 border border-slate-700 text-xs font-bold">
+          Copy สรุป
+        </button>
+        <button onclick="toggleCompactBar(false)" class="px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black">
+          ขยาย
+        </button>
+      </div>
     </div>
   </div>
 
-  <div class="tabs">
-    <button class="tab active" id="tabCalc" onclick="switchTab('calc')">คำนวณ</button>
-    <button class="tab" id="tabAll" onclick="switchTab('all')">ครบ 12 โหมด</button>
-    <button class="tab" id="tabBase" onclick="switchTab('base')">BASE HWI</button>
-  </div>
+  <!-- App Container -->
+  <div id="appRoot" class="max-w-2xl mx-auto px-3 pt-3 space-y-3">
+    <!-- Header (ไม่มีปุ่มดาวน์โหลด index.html เด็ดขาด) -->
+    <header class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-black text-sm">
+          PX
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="text-sm sm:text-base font-black text-white tracking-tight">PangyaX Stable Panel</h1>
+            <span id="syncStatusBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              ตรงฐาน 274.000
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400">Offline Deterministic · Safe Clamp · No Drive</p>
+        </div>
+      </div>
 
-  <div id="viewCalc" class="card">
-    <div class="inputs-grid">
-      <div class="field"><div class="field-head"><span>ระยะ (y)</span><span>yard</span></div><div class="stepper"><button onclick="step('dist',-1)">-</button><input id="dist" type="number" step="0.01" value="230.83" oninput="render()"><button onclick="step('dist',1)">+</button></div></div>
-      <div class="field"><div class="field-head"><span>สูงต่ำ (m)</span><span>meter</span></div><div class="stepper"><button onclick="step('elev',-0.1)">-</button><input id="elev" type="number" step="0.05" value="-3.1" oninput="render()"><button onclick="step('elev',0.1)">+</button></div></div>
-      <div class="field"><div class="field-head"><span>แรงลม</span><span>m/s</span></div><div class="stepper"><button onclick="step('wind',-1)">-</button><input id="wind" type="number" step="1" value="9" oninput="render()"><button onclick="step('wind',1)">+</button></div></div>
-      <div class="field"><div class="field-head"><span>องศาลม (°)</span><span>0–90</span></div><div class="stepper"><button onclick="step('deg',-1)">-</button><input id="deg" type="number" step="0.1" value="38.03" oninput="render()"><button onclick="step('deg',1)">+</button></div></div>
-      <div class="field"><div class="field-head"><span>ค่า C ด่วน</span><span>default 0.75</span></div><div class="stepper"><button onclick="step('cQuick',-0.02)">-</button><input id="cQuick" type="number" step="0.01" value="0.75" oninput="render()"><button onclick="step('cQuick',0.02)">+</button></div></div>
-      <div class="field"><div class="field-head"><span>ห่างพินข้าง</span><span>+ขวา/-ซ้าย</span></div><div class="stepper"><button onclick="step('pinSide',-0.1)">-</button><input id="pinSide" type="number" step="0.1" value="0.1" oninput="render()"><button onclick="step('pinSide',0.1)">+</button></div></div>
+      <div class="flex items-center gap-1.5">
+        <button onclick="toggleCompactBar(true)" class="px-2.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/40 text-xs font-extrabold">
+          แถบจิ๋ว
+        </button>
+        <button onclick="resetAllDefaults()" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-extrabold">
+          รีเซ็ต
+        </button>
+        <button onclick="openExportModal()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold">
+          ส่งออก
+        </button>
+      </div>
+    </header>
+
+    <!-- Wind Toggle & Deterministic Wind Calc Bar -->
+    <section class="bg-slate-900/85 border border-slate-800 rounded-2xl p-2.5 space-y-2">
+      <div class="grid grid-cols-3 gap-2">
+        <button id="btnHead" onclick="setWindMode('head')" class="py-2.5 rounded-xl text-xs font-extrabold border transition">
+          ลมต้าน (Head)
+        </button>
+        <button id="btnTail" onclick="setWindMode('tail')" class="py-2.5 rounded-xl text-xs font-extrabold border transition">
+          ลมส่ง (Tail)
+        </button>
+        <button onclick="computeWindNow()" class="py-2.5 rounded-xl text-xs font-black border bg-sky-500/20 border-sky-400 text-sky-200 active:scale-95 transition">
+          คำนวณลม
+        </button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 text-center tabular-nums">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
+          <div class="text-[10px] text-slate-400">ลมขวาง (W·sin)</div>
+          <div id="windCrossVal" class="text-sm font-black text-emerald-300">5.54</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
+          <div class="text-[10px] text-slate-400">ลมส่ง/ต้าน (W·cos)</div>
+          <div id="windLongVal" class="text-sm font-black text-amber-300">-7.09</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
+          <div class="text-[10px] text-slate-400">ชดเชยระยะ (y)</div>
+          <div id="windDistAdj" class="text-sm font-black text-sky-300">+3.9y</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <button onclick="applyPreset('bm10_220')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-emerald-300">
+          BM#10 (220.9y/-5.24m/W6/46.5°)
+        </button>
+        <button onclick="applyPreset('274_base')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-amber-300">
+          274.000 (230.83y/-3.1m/W9/38.03°)
+        </button>
+        <button onclick="applyPreset('plus_236')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-sky-300">
+          274+ (236.1y/+5.8m/W2/60°)
+        </button>
+      </div>
+    </section>
+
+    <!-- Hero Panel -->
+    <section class="bg-gradient-to-br from-slate-900 via-emerald-950/35 to-slate-950 border border-emerald-500/40 rounded-3xl p-4 shadow-xl space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="reachBadge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">ตีถึง</span>
+          <select id="pinnedModeSelect" onchange="setPinnedMode(this.value)" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-white focus:outline-none focus:border-emerald-400"></select>
+        </div>
+        <button onclick="copyShotSummary()" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black active:scale-95 transition">
+          Copy สรุป
+        </button>
+      </div>
+
+      <div class="grid grid-cols-12 gap-2.5 items-end tabular-nums">
+        <div class="col-span-6 sm:col-span-5 bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+          <div class="text-[10px] text-slate-400 font-semibold">ลายทั้งหมด (Total Line)</div>
+          <div id="heroLine" class="text-4xl sm:text-5xl font-black text-white leading-none mt-1">3.29</div>
+          <div id="heroSubNote" class="text-[11px] text-emerald-300 font-bold mt-1.5">Cliques 1 · Resto 1.37</div>
+        </div>
+
+        <div class="col-span-6 sm:col-span-7 grid grid-cols-2 gap-1.5">
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
+            <div class="text-[10px] text-slate-400">PB ชีต (÷0.217)</div>
+            <div id="heroPbSheet" class="text-lg font-black text-amber-300">6.29</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
+            <div class="text-[10px] text-slate-400">1 คลิก = 1 PB</div>
+            <div id="heroPbClick" class="text-lg font-black text-emerald-300">0.71</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
+            <div class="text-[10px] text-slate-400">% เกจ / ระยะเทียบ</div>
+            <div id="heroPower" class="text-xs font-extrabold text-white mt-1">93.9% · 257.3y</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
+            <div class="text-[10px] text-slate-400">คาลิเปอร์ / สปิน</div>
+            <div id="heroCalSpin" class="text-xs font-extrabold text-sky-300 mt-1">257R · Spin 9</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Tick-Per-Side Scorebar (8 ticks total) + Screen PB Calibration -->
+      <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <span class="font-bold text-slate-200">แถบสกอร์บาร์ (ฝั่งละ 4 ขีด / รวม 8 ขีด)</span>
+          <div class="flex items-center gap-1">
+            <button id="scaleBtnSheet" onclick="setPbScale('sheet')" class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px]">0.217</button>
+            <button id="scaleBtnClick" onclick="setPbScale('click')" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]">1c=1PB</button>
+            <button id="scaleBtnScreen" onclick="setPbScale('screen')" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]">จอจริง</button>
+          </div>
+        </div>
+
+        <!-- 8-tick visual bar -->
+        <div class="relative h-7 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden grid grid-cols-8">
+          <div class="border-r border-slate-700/80"></div>
+          <div class="border-r border-slate-700/80"></div>
+          <div class="border-r border-slate-700/80"></div>
+          <div class="border-r-2 border-emerald-400/80"></div>
+          <div class="border-r border-slate-700/80"></div>
+          <div class="border-r border-slate-700/80"></div>
+          <div class="border-r border-slate-700/80"></div>
+          <div></div>
+          <div id="scorebarFill" class="absolute inset-y-0 left-0 bg-gradient-to-r from-emerald-500/40 to-amber-400/60 transition-all duration-150" style="width:70%"></div>
+          <div id="scorebarMarker" class="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_8px_#fff] transition-all duration-150" style="left:70%"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 tabular-nums">
+          <span id="scorebarReadout">มาร์ก: 6.29 / 8.85 (ฝั่งซ้าย 4 · ฝั่งขวา 4)</span>
+          <span id="screenCalReadout" class="text-sky-300 font-bold">เทียบจอ: 0.50° · 1.89y</span>
+        </div>
+      </div>
+
+      <!-- Spin / Curve / PS Controls -->
+      <div class="grid grid-cols-3 gap-2 tabular-nums">
+        <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2">
+          <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+            <span>Spin</span>
+            <span id="spinSheetHint" class="text-emerald-300 font-bold">ชีต: 9</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="stepVal('spin', -1)" class="w-7 h-7 rounded-lg bg-slate-800 font-bold">-</button>
+            <input id="spin" type="number" step="1" oninput="onInput()" class="w-full h-7 bg-slate-900 border border-slate-700 rounded-lg text-center text-xs font-bold" />
+            <button onclick="stepVal('spin', 1)" class="w-7 h-7 rounded-lg bg-slate-800 font-bold">+</button>
+          </div>
+        </div>
+        <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2">
+          <div class="flex justify-between text-[10px] text-slate-400 mb-1">
+            <span>Curve</span>
+            <span class="text-slate-400">-30..+30</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button onclick="stepVal('curve', -5)" class="w-7 h-7 rounded-lg bg-slate-800 font-bold">-</button>
+            <input id="curve" type="number" step="1" oninput="onInput()" class="w-full h-7 bg-slate-900 border border-slate-700 rounded-lg text-center text-xs font-bold" />
+            <button onclick="stepVal('curve', 5)" class="w-7 h-7 rounded-lg bg-slate-800 font-bold">+</button>
+          </div>
+        </div>
+        <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2">
+          <div class="text-[10px] text-slate-400 mb-1">Power Shot (PS)</div>
+          <select id="psMode" onchange="onInput()" class="w-full h-7 bg-slate-900 border border-slate-700 rounded-lg px-1.5 text-xs font-bold text-amber-300">
+            <option value="none">ไม่ใช้ PS</option>
+            <option value="1ps">1 PS</option>
+            <option value="2ps">2 PS</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="grid grid-cols-3 gap-1.5 bg-slate-900 border border-slate-800 rounded-2xl p-1">
+      <button id="tabBtnCalc" onclick="switchTab('calc')" class="py-2.5 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950 transition">
+        คำนวณ & โหมด
+      </button>
+      <button id="tabBtnProfiles" onclick="switchTab('profiles')" class="py-2.5 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition">
+        สนาม & โปรไฟล์
+      </button>
+      <button id="tabBtnTables" onclick="switchTab('tables')" class="py-2.5 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition">
+        274+ & ตาราง
+      </button>
+    </nav>
+
+    <!-- TAB 1: CALC & 12 MODES -->
+    <div id="tabCalc" class="space-y-3">
+      <!-- Safe Guardrail Inputs -->
+      <section class="grid grid-cols-2 gap-2">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+            <span class="font-bold text-slate-200">ระยะหลุม (y)</span>
+            <span>80–420</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="stepVal('distance', -5)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">-</button>
+            <input id="distance" type="number" step="0.01" oninput="onInput()" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl text-center text-sm font-black tabular-nums text-white" />
+            <button onclick="stepVal('distance', 5)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">+</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+            <span class="font-bold text-slate-200">สูงต่ำ (m, +/-)</span>
+            <span>-40..+40</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="stepVal('height', -0.5)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">-</button>
+            <input id="height" type="number" step="0.05" oninput="onInput()" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl text-center text-sm font-black tabular-nums text-white" />
+            <button onclick="stepVal('height', 0.5)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">+</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+            <span class="font-bold text-slate-200">แรงลม (m/s)</span>
+            <span>0–30</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="stepVal('wind', -1)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">-</button>
+            <input id="wind" type="number" step="0.5" oninput="onInput()" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl text-center text-sm font-black tabular-nums text-amber-300" />
+            <button onclick="stepVal('wind', 1)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">+</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
+          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+            <span class="font-bold text-slate-200">องศาลม (°)</span>
+            <span>0–90°</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="stepVal('angle', -1)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">-</button>
+            <input id="angle" type="number" step="0.05" oninput="onInput()" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl text-center text-sm font-black tabular-nums text-emerald-300" />
+            <button onclick="stepVal('angle', 1)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slopes, Max Club Yardage & Screen PB Calibration -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2.5">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">ลูกเอียง</label>
+            <input id="lie" type="number" step="0.1" oninput="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">กรีนเอียง</label>
+            <input id="slope" type="number" step="0.1" oninput="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">ลูกจม (0/1)</label>
+            <select id="sink" onchange="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg px-2 text-xs font-bold text-emerald-300">
+              <option value="0">0 (ปกติ)</option>
+              <option value="1">1 (ลูกจม)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">ระยะไม้สูงสุด (1W)</label>
+            <input id="maxClubDist" type="number" step="1" oninput="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-bold text-amber-300 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">จอ: ° / 1 PB</label>
+            <input id="degPerPb" type="number" step="0.01" oninput="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-bold text-sky-300 tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 mb-1">จอ: พิน(y) / 1 PB</label>
+            <input id="pinPerPb" type="number" step="0.05" oninput="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-bold text-sky-300 tabular-nums" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 12 Modes Grid -->
+      <section class="space-y-2">
+        <div class="flex items-center justify-between px-0.5">
+          <h2 class="text-xs font-extrabold text-slate-200">12 โหมด (274.000.xlsx) — แตะเพื่อปัก</h2>
+          <span class="text-[10px] text-slate-400">เช็กระยะตีถึง/ปริ่ม/เกินเกจ</span>
+        </div>
+        <div id="modesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </section>
+    </div>
+
+    <!-- TAB 2: COURSE & SHOT PROFILES -->
+    <div id="tabProfiles" class="hidden space-y-3">
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+        <h2 class="text-sm font-extrabold text-emerald-300">เลือกสนาม / หลุม (Inclinações Ref)</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="courseSelect" onchange="applyCourseHole()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="blue_lagoon">Blue Lagoon</option>
+            <option value="blue_moon">Blue Moon</option>
+            <option value="pink_wind">Pink Wind</option>
+            <option value="blue_water">Blue Water</option>
+            <option value="ice_spa">Ice Spa</option>
+            <option value="west_wis">West Wis</option>
+          </select>
+          <select id="holeSelect" onchange="applyCourseHole()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="h2">Hole 2 (227.73y / -3.65m)</option>
+            <option value="h10">Hole 10 (220.95y / -5.24m)</option>
+            <option value="h4_warn">Hole 4 (Pink Wind #N/A Ref)</option>
+          </select>
+        </div>
+        <div id="courseNote" class="text-xs text-slate-300 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
+          เติมค่าตั้งต้นของสนามและหลุมโดยไม่พึ่ง Google Drive
+        </div>
+      </section>
+
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-white">บันทึกโปรไฟล์ช็อต (ไม่หายตอนรีเฟรช)</h2>
+          <button onclick="clearProfiles()" class="text-[11px] text-rose-300 font-bold">ล้างทั้งหมด</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="profileName" type="text" placeholder="เช่น BM#10 Dunk 1w" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+          <button onclick="saveShotProfile()" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black">
+            บันทึกโปรไฟล์ช็อต
+          </button>
+        </div>
+        <div id="profileList" class="space-y-1.5"></div>
+      </section>
+    </div>
+
+    <!-- TAB 3: 274+ OPTIONS & ERROR GUARD -->
+    <div id="tabTables" class="hidden space-y-3">
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-white">ตัวเลือกจาก 274+.xlsx (กรองสถานะเออเรอร์)</h2>
+          <span class="text-[10px] text-amber-300 font-bold">เช็ก &le;100% เกจ</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="text-[10px] text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2 pr-2">ตัวเลือก</th>
+                <th class="py-2 pr-2">PB / PB÷4</th>
+                <th class="py-2 pr-2">% เกจ</th>
+                <th class="py-2">สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="plusTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </section>
     </div>
   </div>
 
-  <div id="viewAll" class="card hidden">
-    <table>
-      <thead><tr><th>โหมด</th><th>ลาย</th><th>PB</th><th>%</th><th>Cal</th></tr></thead>
-      <tbody id="allTableBody"></tbody>
-    </table>
+  <!-- Export Modal -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-3">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">ส่งออก JSON / CSV</h3>
+        <button onclick="closeExportModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="setExportFormat('json')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">JSON</button>
+        <button onclick="setExportFormat('csv')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold">CSV</button>
+        <button onclick="copyExportText()" class="ml-auto px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black">Copy</button>
+      </div>
+      <textarea id="exportArea" rows="8" readonly class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] font-mono text-emerald-200"></textarea>
+    </div>
   </div>
 
-  <div id="viewBase" class="card hidden">
-    <table>
-      <thead><tr><th>Base</th><th>PIN Min–Max</th><th>HWI 0.8</th><th>HWI 1.0</th></tr></thead>
-      <tbody id="baseTableBody"></tbody>
-    </table>
-  </div>
-</div>
+  <script>
+    // 12 โหมดอ้างอิงจาก 274.000.xlsx (ค่าฐานสำหรับเคส 230.83y / W9 / -3.1m / 38.03°)
+    const MODES_274 = [
+      { id: 'toma_1w',    name: 'โทมาฮอค 1w',      short: 'โทมา 1w',  hwi: 0.92,  powerBase: 288, calBase: 234, suffix: 'L', spinRef: null, baseLineHead: 3.17, baseLineTail: 3.04, errNote: '#VALUE! ในชีตเดิม (Clamp)' },
+      { id: 'dunk_1w',    name: 'Dunk 1w',         short: 'Dunk 1w',  hwi: 1.06,  powerBase: 244, calBase: 268, suffix: '',  spinRef: 9,    baseLineHead: 5.09, baseLineTail: 4.73, errNote: null },
+      { id: 'bs_1w',      name: 'สปินหลัง 1w',     short: 'BS 1w',    hwi: 1.12,  powerBase: 262, calBase: 256, suffix: 'L', spinRef: null, baseLineHead: 5.68, baseLineTail: 5.00, errNote: null },
+      { id: 'toma_2g_1w', name: 'โทมาฮอค 2เกจ 1w', short: 'โทมา2G',   hwi: 0.88,  powerBase: 306, calBase: 220, suffix: '',  spinRef: null, baseLineHead: 2.97, baseLineTail: 2.85, errNote: '#VALUE! ในชีตเดิม (Clamp)' },
+      { id: 'toma_2w',    name: 'โทมาฮอค 2w',      short: 'โทมา 2w',  hwi: 0.98,  powerBase: 280, calBase: 232, suffix: '',  spinRef: null, baseLineHead: 3.86, baseLineTail: 3.67, errNote: null },
+      { id: 'dunk_2w',    name: 'Dunk 2w',         short: 'Dunk 2w',  hwi: 1.15,  powerBase: 236, calBase: 249, suffix: '',  spinRef: 8,    baseLineHead: 6.44, baseLineTail: 5.93, errNote: '#REF! ในชีตเดิม (Clamp)' },
+      { id: 'bs_2w',      name: 'สปินหลัง 2w',     short: 'BS 2w',    hwi: 1.20,  powerBase: 249, calBase: 250, suffix: 'L', spinRef: null, baseLineHead: 6.80, baseLineTail: 6.23, errNote: null },
+      { id: 'spk_1w',     name: 'สไปส์ 1w',        short: 'SPK 1w',   hwi: 1.365, powerBase: 352, calBase: 213, suffix: '',  spinRef: null, baseLineHead: 5.91, baseLineTail: 5.76, errNote: null },
+      { id: 'toma_3w',    name: 'โทมาฮอค 3w',      short: 'โทมา 3w',  hwi: 1.05,  powerBase: 264, calBase: 231, suffix: 'L', spinRef: null, baseLineHead: 4.84, baseLineTail: 4.54, errNote: null },
+      { id: 'dunk_g_1w',  name: 'ดั๊ง+เกจ 1w',      short: 'Dunk+G',   hwi: 1.08,  powerBase: 250, calBase: 271, suffix: '',  spinRef: 9,    baseLineHead: 5.09, baseLineTail: 4.73, errNote: null },
+      { id: 'bs_g_1w',    name: 'สปินหลัง+เกจ 1w', short: 'BS+G',     hwi: 1.04,  powerBase: 269, calBase: 258, suffix: 'L', spinRef: null, baseLineHead: 5.21, baseLineTail: 4.63, errNote: null },
+      { id: 'spk_2g_1w',  name: 'สไปส์ 2เกจ 1w',   short: 'SPK 2G',   hwi: 1.365, powerBase: 386, calBase: 206, suffix: '',  spinRef: null, baseLineHead: 5.60, baseLineTail: 5.45, errNote: null }
+    ];
 
-<div class="compact-bar" id="compactBar">
-  <div><strong id="cMode">-</strong> · ลาย <span id="cLine" style="color:var(--accent);font-weight:800;">-</span> · PB <span id="cPB" style="color:var(--warn);font-weight:700;">-</span></div>
-  <button onclick="toggleCompact(false)">ขยาย</button>
-</div>
+    // ตัวเลือกอ้างอิงจาก 274+.xlsx พร้อมสถานะเออเรอร์
+    const OPTIONS_274_PLUS = [
+      { name: 'Toma 1w',      pb: 4.50, pctBase: 86.5,  span: 1.00, err: null },
+      { name: 'Toma 1w 2PS',  pb: 4.03, pctBase: 84.3,  span: 1.05, err: null },
+      { name: '1w Dunk 30',   pb: 7.66, pctBase: 95.7,  span: 0.96, err: null },
+      { name: 'Spike 1w 2PS', pb: 8.97, pctBase: 81.1,  span: 1.12, err: null },
+      { name: 'Dunk 1w',      pb: 7.40, pctBase: 99.6,  span: 0.95, err: null },
+      { name: 'Dunk 2w',      pb: 9.35, pctBase: 104.7, span: 0.92, err: '#REF! / เกินเกจ' },
+      { name: 'Dunk 3w',      pb: 10.1, pctBase: 111.5, span: 0.90, err: '#REF! / เกินเกจ' },
+      { name: 'Pink Wind H4', pb: 0,    pctBase: 0,     span: 1.00, err: '#N/A ในชีต' }
+    ];
 
-<script>
-const EXACT_MODES = {"toma_1w": {"label": "โทมาฮอค 1w", "tailwind": {"line": 3.04, "cliques": 1.0, "resto": 1.12, "pb": 5.1613, "pct": 79.4586, "cal": "#VALUE!", "spin": null}, "headwind": {"line": 3.17, "cliques": 1.0, "resto": 1.25, "pb": 5.7604, "pct": 82.2903, "cal": "234L", "spin": null}}, "dunk_1w": {"label": "Dunk(ดั๊ง) 1w", "tailwind": {"line": 4.7265, "cliques": 2.0, "resto": 0.8865, "pb": 4.0852, "pct": 93.4643, "cal": "256R", "spin": 8.0}, "headwind": {"line": 5.0855, "cliques": 2.0, "resto": 1.2455, "pb": 5.7394, "pct": 97.7865, "cal": 268.0, "spin": 9.0}}, "bs_1w": {"label": "สปินหลัง 1w", "tailwind": {"line": 5.0036, "cliques": 2.0, "resto": 1.1636, "pb": 5.362, "pct": 88.0855, "cal": 242.0, "spin": null}, "headwind": {"line": 5.679, "cliques": 2.0, "resto": 1.839, "pb": 8.4746, "pct": 93.2764, "cal": "256L", "spin": null}}, "toma2g_1w": {"label": "โทมาฮอค 2เกจ 1w", "tailwind": {"line": 2.85, "cliques": 1.0, "resto": 0.93, "pb": 4.2857, "pct": 75.29, "cal": "#VALUE!", "spin": null}, "headwind": {"line": 2.97, "cliques": 1.0, "resto": 1.05, "pb": 4.8387, "pct": 78.18, "cal": "#VALUE!", "spin": null}}, "toma_2w": {"label": "โทมาฮอค 2w", "tailwind": {"line": 3.6741, "cliques": 1.0, "resto": 1.7541, "pb": 8.0835, "pct": 82.2704, "cal": 223.0, "spin": null}, "headwind": {"line": 3.8628, "cliques": 2.0, "resto": 0.0228, "pb": 0.1052, "pct": 85.6656, "cal": 232.0, "spin": null}}, "dunk_2w": {"label": "Dunk(ดั๊ง) 2w", "tailwind": {"line": 5.9294, "cliques": 3.0, "resto": 0.1694, "pb": 0.7808, "pct": 97.942, "cal": 249.0, "spin": 8.0}, "headwind": {"line": 6.4367, "cliques": 3.0, "resto": 0.6767, "pb": 3.1183, "pct": 103.1641, "cal": "#REF!", "spin": 8.0}}, "bs_2w": {"label": "สปินหลัง 2w", "tailwind": {"line": 6.2308, "cliques": 3.0, "resto": 0.4708, "pb": 2.1695, "pct": 92.5863, "cal": "236L", "spin": null}, "headwind": {"line": 6.7973, "cliques": 3.0, "resto": 1.0373, "pb": 4.7803, "pct": 98.3116, "cal": "250L", "spin": null}}, "spk_1w": {"label": "สไปส์ 1w", "tailwind": {"line": 5.761, "cliques": 3.0, "resto": 0.001, "pb": 0.0044, "pct": 65.4686, "cal": 185.9309, "spin": null}, "headwind": {"line": 5.9135, "cliques": 3.0, "resto": 0.1535, "pb": 0.7074, "pct": 75.1454, "cal": 213.4129, "spin": null}}, "toma_3w": {"label": "โทมาฮอค 3w", "tailwind": {"line": 4.5413, "cliques": 2.0, "resto": 0.7013, "pb": 3.2316, "pct": 87.3593, "cal": "219L", "spin": null}, "headwind": {"line": 4.8354, "cliques": 2.0, "resto": 0.9954, "pb": 4.5871, "pct": 92.2051, "cal": "231L", "spin": null}}, "dunk_g_1w": {"label": "ดั๊ง+เกจ 1w", "tailwind": {"line": 4.7265, "cliques": 2.0, "resto": 0.8865, "pb": 4.085, "pct": 91.0583, "cal": "258R", "spin": 8.0}, "headwind": {"line": 5.0854, "cliques": 2.0, "resto": 1.2454, "pb": 5.7393, "pct": 95.3805, "cal": 271.0, "spin": 9.0}}, "bs_g_1w": {"label": "สปินหลัง+เกจ 1w", "tailwind": {"line": 4.6349, "cliques": 2.0, "resto": 0.7949, "pb": 3.6631, "pct": 85.776, "cal": 243.0, "spin": null}, "headwind": {"line": 5.2114, "cliques": 2.0, "resto": 1.3714, "pb": 6.3199, "pct": 90.5935, "cal": "258L", "spin": null}}, "spk2g_1w": {"label": "สไปส์ 2เกจ 1w", "tailwind": {"line": 5.4451, "cliques": 2.0, "resto": 1.6051, "pb": 7.397, "pct": 59.8308, "cal": 175.9025, "spin": null}, "headwind": {"line": 5.5996, "cliques": 2.0, "resto": 1.7596, "pb": 8.1089, "pct": 70.0392, "cal": 205.9153, "spin": null}}};
-const BASE_HWI = [{"base": 250, "pin_min": 200, "pin_max": 264, "hwi_08": 0.4627, "hwi_10": 0.90265}, {"base": 252, "pin_min": 202, "pin_max": 266, "hwi_08": 0.4672, "hwi_10": 0.9092}, {"base": 254, "pin_min": 204, "pin_max": 268, "hwi_08": 0.4717, "hwi_10": 0.91575}, {"base": 256, "pin_min": 206, "pin_max": 270, "hwi_08": 0.4762, "hwi_10": 0.9223}, {"base": 258, "pin_min": 208, "pin_max": 272, "hwi_08": 0.4807, "hwi_10": 0.92885}, {"base": 260, "pin_min": 210, "pin_max": 274, "hwi_08": 0.484, "hwi_10": 0.934}, {"base": 262, "pin_min": 212, "pin_max": 276, "hwi_08": 0.49, "hwi_10": 0.942}, {"base": 264, "pin_min": 214, "pin_max": 278, "hwi_08": 0.496, "hwi_10": 0.951}, {"base": 266, "pin_min": 216, "pin_max": 280, "hwi_08": 0.499, "hwi_10": 0.9555}, {"base": 268, "pin_min": 218, "pin_max": 282, "hwi_08": 0.502, "hwi_10": 0.96}, {"base": 270, "pin_min": 220, "pin_max": 284, "hwi_08": 0.5077, "hwi_10": 0.96815}, {"base": 272, "pin_min": 222, "pin_max": 286, "hwi_08": 0.5122, "hwi_10": 0.9747}, {"base": 274, "pin_min": 224, "pin_max": 288, "hwi_08": 0.5167, "hwi_10": 0.98125}, {"base": 276, "pin_min": 226, "pin_max": 290, "hwi_08": 0.5212, "hwi_10": 0.9878}, {"base": 278, "pin_min": 228, "pin_max": 292, "hwi_08": 0.5257, "hwi_10": 0.99435}, {"base": 280, "pin_min": 230, "pin_max": 294, "hwi_08": 0.5302, "hwi_10": 1.0009}];
-let windDir = 'headwind';
+    const STORAGE_KEY = 'pangyax_stable_v2';
+    const DEFAULT_STATE = {
+      windMode: 'head',
+      pbScale: 'sheet',
+      pinnedMode: 'dunk_1w',
+      activeTab: 'calc',
+      distance: 220.9,
+      height: -5.24,
+      wind: 6,
+      angle: 46.5,
+      lie: 0,
+      slope: 0,
+      sink: 0,
+      maxClubDist: 274,
+      degPerPb: 0.08,
+      pinPerPb: 0.30,
+      spin: 9,
+      curve: 0,
+      psMode: 'none',
+      compactBar: false,
+      profiles: []
+    };
 
-const sel = document.getElementById('modeSelect');
-Object.entries(EXACT_MODES).forEach(([k, v]) => {
-  const opt = document.createElement('option');
-  opt.value = k; opt.textContent = v.label;
-  sel.appendChild(opt);
-});
-sel.value = 'dunk_1w';
+    let state = loadState();
+    let computedModes = [];
+    let exportFormat = 'json';
 
-function setWind(dir) {
-  windDir = dir;
-  document.getElementById('btnHead').classList.toggle('active', dir === 'headwind');
-  document.getElementById('btnTail').classList.toggle('active', dir === 'tailwind');
-  render();
-}
+    function clampNum(val, min, max, fallback) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
 
-function step(id, delta) {
-  const el = document.getElementById(id);
-  const v = (parseFloat(el.value) || 0) + delta;
-  el.value = Number(v.toFixed(2));
-  render();
-}
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_STATE };
+        const p = JSON.parse(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...p,
+          profiles: Array.isArray(p.profiles) ? p.profiles : []
+        };
+      } catch (e) {
+        return { ...DEFAULT_STATE };
+      }
+    }
 
-function applyPreset(dist, wind, elev, deg, b, g, s) {
-  document.getElementById('dist').value = dist;
-  document.getElementById('wind').value = wind;
-  document.getElementById('elev').value = elev;
-  document.getElementById('deg').value = deg;
-  render();
-}
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
 
-function switchTab(t) {
-  ['calc','all','base'].forEach(x => {
-    document.getElementById('view'+x[0].toUpperCase()+x.slice(1)).classList.toggle('hidden', x !== t);
-    document.getElementById('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('active', x === t);
-  });
-}
+    function initSelectors() {
+      const sel = document.getElementById('pinnedModeSelect');
+      sel.innerHTML = MODES_274.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+      sel.value = state.pinnedMode;
+    }
 
-function toggleCompact(force) {
-  const bar = document.getElementById('compactBar');
-  const show = typeof force === 'boolean' ? force : !bar.classList.contains('show');
-  bar.classList.toggle('show', show);
-}
-document.getElementById('btnCompact').onclick = () => toggleCompact();
-document.getElementById('btnReset').onclick = () => applyPreset(230.83,9,-3.1,38.03,0,0,1);
+    function syncInputs() {
+      document.getElementById('pinnedModeSelect').value = state.pinnedMode;
+      document.getElementById('distance').value = state.distance;
+      document.getElementById('height').value = state.height;
+      document.getElementById('wind').value = state.wind;
+      document.getElementById('angle').value = state.angle;
+      document.getElementById('lie').value = state.lie;
+      document.getElementById('slope').value = state.slope;
+      document.getElementById('sink').value = String(state.sink);
+      document.getElementById('maxClubDist').value = state.maxClubDist;
+      document.getElementById('degPerPb').value = state.degPerPb;
+      document.getElementById('pinPerPb').value = state.pinPerPb;
+      document.getElementById('spin').value = state.spin;
+      document.getElementById('curve').value = state.curve;
+      document.getElementById('psMode').value = state.psMode;
 
-function findNearestBase(dist) {
-  let best = BASE_HWI[0], diff = Infinity;
-  BASE_HWI.forEach(r => {
-    const d = Math.abs(r.base - dist);
-    if (d < diff) { diff = d; best = r; }
-  });
-  return best;
-}
+      const isHead = state.windMode === 'head';
+      document.getElementById('btnHead').className = isHead
+        ? 'py-2.5 rounded-xl text-xs font-extrabold border bg-emerald-500/20 border-emerald-400 text-emerald-300'
+        : 'py-2.5 rounded-xl text-xs font-extrabold border bg-slate-950 border-slate-800 text-slate-400';
+      document.getElementById('btnTail').className = !isHead
+        ? 'py-2.5 rounded-xl text-xs font-extrabold border bg-amber-500/20 border-amber-400 text-amber-300'
+        : 'py-2.5 rounded-xl text-xs font-extrabold border bg-slate-950 border-slate-800 text-slate-400';
 
-function render() {
-  const modeKey = sel.value;
-  const m = EXACT_MODES[modeKey];
-  const d = m[windDir];
-  const dist = parseFloat(document.getElementById('dist').value) || 0;
-  const wind = parseFloat(document.getElementById('wind').value) || 0;
-  const deg = parseFloat(document.getElementById('deg').value) || 0;
-  const cQ = parseFloat(document.getElementById('cQuick').value) || 0.75;
-  const pinSide = parseFloat(document.getElementById('pinSide').value) || 0;
+      const scales = ['sheet', 'click', 'screen'];
+      scales.forEach(s => {
+        const el = document.getElementById('scaleBtn' + s[0].toUpperCase() + s.slice(1));
+        el.className = state.pbScale === s
+          ? 'px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px]'
+          : 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]';
+      });
+    }
 
-  const isExactCase = Math.abs(dist - 230.83) < 0.05 && Math.abs(wind - 9) < 0.05 && Math.abs(deg - 38.03) < 0.1;
-  document.getElementById('outLine').textContent = d.line != null ? d.line.toFixed(2) : '-';
-  document.getElementById('outExactNote').textContent = isExactCase
-    ? 'ตรงกับค่าแคชใน 274.000.xlsx (' + (windDir === 'headwind' ? 'ลมต้าน' : 'ลมส่ง') + ')'
-    : 'อ้างอิงฐาน 274.000.xlsx (เปลี่ยนระยะ/ลม/องศาแล้ว — ใช้เทียบเบื้องต้น)';
-  document.getElementById('outSpinRow').textContent = 'สปินในชีต: ' + (d.spin != null ? d.spin : 'ไม่มีในโหมดนี้');
-  document.getElementById('outPB').textContent = d.pb != null ? d.pb.toFixed(2) : '-';
-  document.getElementById('outCR').textContent = (d.cliques ?? '-') + 'c · ' + (d.resto != null ? d.resto.toFixed(2) : '-');
-  document.getElementById('outPct').textContent = d.pct != null ? d.pct.toFixed(1) + '%' : '-';
-  document.getElementById('outCal').textContent = d.cal ?? 'ERR';
+    function stepVal(id, delta) {
+      const el = document.getElementById(id);
+      const next = (parseFloat(el.value) || 0) + delta;
+      el.value = Number(next.toFixed(3));
+      onInput();
+    }
 
-  const quick = cQ * Math.sin(deg * Math.PI / 180) * wind;
-  document.getElementById('outQuick').textContent = quick.toFixed(2);
-  document.getElementById('outPinSide').textContent = (pinSide >= 0 ? '+' : '') + pinSide.toFixed(1) + 'y';
-  const baseRow = findNearestBase(dist);
-  document.getElementById('outHwi').textContent = baseRow.hwi_10;
+    function onInput() {
+      state.distance = clampNum(document.getElementById('distance').value, 80, 420, 220.9);
+      state.height = clampNum(document.getElementById('height').value, -40, 40, -5.24);
+      state.wind = clampNum(document.getElementById('wind').value, 0, 30, 6);
+      state.angle = clampNum(document.getElementById('angle').value, 0, 90, 46.5);
+      state.lie = clampNum(document.getElementById('lie').value, -5, 5, 0);
+      state.slope = clampNum(document.getElementById('slope').value, -5, 5, 0);
+      state.sink = clampNum(document.getElementById('sink').value, 0, 1, 0);
+      state.maxClubDist = clampNum(document.getElementById('maxClubDist').value, 150, 400, 274);
+      state.degPerPb = clampNum(document.getElementById('degPerPb').value, 0.01, 2, 0.08);
+      state.pinPerPb = clampNum(document.getElementById('pinPerPb').value, 0.01, 5, 0.30);
+      state.spin = clampNum(document.getElementById('spin').value, -15, 15, 9);
+      state.curve = clampNum(document.getElementById('curve').value, -30, 30, 0);
+      state.psMode = document.getElementById('psMode').value || 'none';
+      saveState();
+      recalculate();
+    }
 
-  document.getElementById('cMode').textContent = m.label;
-  document.getElementById('cLine').textContent = d.line != null ? d.line.toFixed(2) : '-';
-  document.getElementById('cPB').textContent = d.pb != null ? d.pb.toFixed(2) : '-';
+    function setWindMode(mode) {
+      state.windMode = mode;
+      saveState();
+      syncInputs();
+      recalculate();
+    }
 
-  const tbody = document.getElementById('allTableBody');
-  tbody.innerHTML = Object.values(EXACT_MODES).map(x => {
-    const r = x[windDir];
-    return `<tr><td>${x.label}</td><td>${r.line != null ? r.line.toFixed(2) : '-'}</td><td>${r.pb != null ? r.pb.toFixed(2) : '-'}</td><td>${r.pct != null ? r.pct.toFixed(1)+'%' : '-'}</td><td>${r.cal ?? 'ERR'}</td></tr>`;
-  }).join('');
-}
+    function setPbScale(scale) {
+      state.pbScale = scale;
+      saveState();
+      syncInputs();
+      recalculate();
+    }
 
-function copySummary() {
-  const text = `${sel.options[sel.selectedIndex].text} (${windDir}) | ลาย ${document.getElementById('outLine').textContent} | PB ${document.getElementById('outPB').textContent} | % ${document.getElementById('outPct').textContent} | Cal ${document.getElementById('outCal').textContent}`;
-  navigator.clipboard?.writeText(text);
-}
+    function setPinnedMode(id) {
+      state.pinnedMode = id;
+      saveState();
+      recalculate();
+    }
 
-document.getElementById('baseTableBody').innerHTML = BASE_HWI.map(r =>
-  `<tr><td>${r.base}</td><td>${r.pin_min}–${r.pin_max}</td><td>${r.hwi_08}</td><td>${r.hwi_10}</td></tr>`
-).join('');
+    function computeWindNow() {
+      recalculate();
+      showToast('คำนวณลมคงที่แล้ว');
+    }
 
-render();
-</script>
+    function applyPreset(key) {
+      if (key === 'bm10_220') {
+        state = { ...state, windMode: 'head', pinnedMode: 'dunk_1w', distance: 220.9, height: -5.24, wind: 6, angle: 46.5, sink: 0, lie: 0, slope: 0, spin: 9, curve: 0, psMode: 'none' };
+      } else if (key === '274_base') {
+        state = { ...state, windMode: 'head', pinnedMode: 'toma_1w', distance: 230.83, height: -3.1, wind: 9, angle: 38.03, sink: 1, lie: 0, slope: 0, spin: 9, curve: 0, psMode: 'none' };
+      } else if (key === 'plus_236') {
+        state = { ...state, windMode: 'head', pinnedMode: 'dunk_1w', distance: 236.1, height: 5.8, wind: 2, angle: 60, sink: 0, lie: 0, slope: 0, spin: 8, curve: 0, psMode: 'none' };
+      }
+      saveState();
+      syncInputs();
+      recalculate();
+      showToast('โหลดพรีเซ็ตแล้ว');
+    }
+
+    function resetAllDefaults() {
+      state = { ...DEFAULT_STATE, profiles: state.profiles };
+      saveState();
+      syncInputs();
+      recalculate();
+      showToast('รีเซ็ตค่าเริ่มต้นแล้ว');
+    }
+
+    function recalculate() {
+      const rad = (state.angle * Math.PI) / 180;
+      const windCross = state.wind * Math.sin(rad);
+      const windLongRaw = state.wind * Math.cos(rad);
+      const windLong = state.windMode === 'head' ? -Math.abs(windLongRaw) : Math.abs(windLongRaw);
+      const windDistAdj = windLong * 0.65 - state.height * 2.1 - state.sink * 1.2;
+
+      document.getElementById('windCrossVal').textContent = windCross.toFixed(2);
+      document.getElementById('windLongVal').textContent = (windLong >= 0 ? '+' : '') + windLong.toFixed(2);
+      document.getElementById('windDistAdj').textContent = (windDistAdj >= 0 ? '+' : '') + windDistAdj.toFixed(1) + 'y';
+
+      const psBonus = state.psMode === '2ps' ? 24 : state.psMode === '1ps' ? 12 : 0;
+      const spinAdj = (state.spin - 8) * 0.04;
+      const curveAdj = state.curve * 0.015;
+      const slopeAdj = (state.lie + state.slope) * 0.15;
+      const dirFactor = state.windMode === 'head' ? 1.0 : 0.94;
+
+      const isExactBaseCase =
+        Math.abs(state.distance - 230.83) < 0.02 &&
+        Math.abs(state.wind - 9) < 0.02 &&
+        Math.abs(state.angle - 38.03) < 0.05 &&
+        Math.abs(state.height + 3.1) < 0.05;
+
+      const badge = document.getElementById('syncStatusBadge');
+      badge.textContent = isExactBaseCase ? 'ตรงฐาน 274.000' : 'คำนวณปรับเอง';
+      badge.className = isExactBaseCase
+        ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+        : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
+
+      computedModes = MODES_274.map((m) => {
+        const refLine = state.windMode === 'head' ? m.baseLineHead : m.baseLineTail;
+        const line = isExactBaseCase
+          ? refLine
+          : clampNum(windCross * m.hwi * 0.56 * dirFactor + slopeAdj + spinAdj + curveAdj, 0.2, 18, refLine);
+        const cliques = Math.floor(line / 1.92);
+        const resto = clampNum(line - cliques * 1.92, 0, 1.919, 0);
+        const pbSheet = resto / 0.217;
+        const pbClick = resto / 1.92;
+
+        const effDist = clampNum(state.distance - windDistAdj - psBonus, 50, 420, state.distance);
+        const powerPct = (effDist / Math.max(150, state.maxClubDist)) * 100;
+        const calVal = Math.round(clampNum(m.calBase + (powerPct - 92) * 1.4, 150, 320, m.calBase));
+
+        let reachStatus = 'ตีถึง';
+        if (powerPct > 102) reachStatus = 'เกินเกจ';
+        else if (powerPct >= 97) reachStatus = 'ปริ่ม';
+
+        return {
+          ...m,
+          line,
+          cliques,
+          resto,
+          pbSheet,
+          pbClick,
+          effDist,
+          powerPct,
+          calText: `${calVal}${m.suffix}`,
+          reachStatus
+        };
+      });
+
+      const pinned = computedModes.find(x => x.id === state.pinnedMode) || computedModes[0];
+      document.getElementById('spinSheetHint').textContent = pinned.spinRef != null ? `ชีต: ${pinned.spinRef}` : 'ชีต: -';
+      document.getElementById('heroLine').textContent = pinned.line.toFixed(2);
+      document.getElementById('heroSubNote').textContent = `Cliques ${pinned.cliques} · Resto ${pinned.resto.toFixed(2)} (${state.windMode === 'head' ? 'ลมต้าน' : 'ลมส่ง'})`;
+      document.getElementById('heroPbSheet').textContent = pinned.pbSheet.toFixed(2);
+      document.getElementById('heroPbClick').textContent = pinned.pbClick.toFixed(2);
+      document.getElementById('heroPower').textContent = `${pinned.powerPct.toFixed(1)}% · ${pinned.effDist.toFixed(1)}y`;
+      document.getElementById('heroCalSpin').textContent = `${pinned.calText} · Spin ${state.spin}`;
+
+      const reachBadge = document.getElementById('reachBadge');
+      reachBadge.textContent = pinned.reachStatus;
+      reachBadge.className = pinned.reachStatus === 'เกินเกจ'
+        ? 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40'
+        : pinned.reachStatus === 'ปริ่ม'
+          ? 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40'
+          : 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+
+      // Scorebar 4-tick-per-side (8 ticks total)
+      const maxTick = state.pbScale === 'click' ? 1.0 : 8.85;
+      const markVal = state.pbScale === 'click' ? pinned.pbClick : pinned.pbSheet;
+      const pctBar = clampNum((markVal / maxTick) * 100, 0, 100, 0);
+      document.getElementById('scorebarFill').style.width = `${pctBar.toFixed(1)}%`;
+      document.getElementById('scorebarMarker').style.left = `${pctBar.toFixed(1)}%`;
+      document.getElementById('scorebarReadout').textContent =
+        `มาร์ก: ${markVal.toFixed(2)} / ${maxTick} (ซ้าย 4 · ขวา 4)`;
+
+      const degEst = pinned.pbSheet * state.degPerPb;
+      const pinEst = pinned.pbSheet * state.pinPerPb;
+      document.getElementById('screenCalReadout').textContent =
+        `เทียบจอ: ${degEst.toFixed(2)}° · ${pinEst.toFixed(2)}y`;
+
+      // Sync Compact Bars
+      document.getElementById('stripModeBadge').textContent = pinned.short;
+      document.getElementById('stripLine').textContent = pinned.line.toFixed(2);
+      document.getElementById('stripPb').textContent = pinned.pbSheet.toFixed(2);
+      document.getElementById('stripReach').textContent = pinned.reachStatus;
+
+      document.getElementById('botMode').textContent = pinned.name;
+      document.getElementById('botStatus').textContent = pinned.reachStatus;
+      document.getElementById('botLine').textContent = pinned.line.toFixed(2);
+      document.getElementById('botPb').textContent = pinned.pbSheet.toFixed(2);
+      document.getElementById('botAnglePin').textContent = `${degEst.toFixed(2)}° / ${pinEst.toFixed(2)}y`;
+
+      renderModesGrid();
+      renderPlusTable();
+    }
+
+    function renderModesGrid() {
+      const grid = document.getElementById('modesGrid');
+      grid.innerHTML = computedModes.map((m) => {
+        const active = m.id === state.pinnedMode;
+        const statusCls = m.reachStatus === 'เกินเกจ'
+          ? 'bg-rose-500/20 text-rose-300'
+          : m.reachStatus === 'ปริ่ม'
+            ? 'bg-amber-500/20 text-amber-300'
+            : 'bg-emerald-500/20 text-emerald-300';
+        return `
+          <button onclick="setPinnedMode('${m.id}')" class="text-left rounded-2xl p-3 border transition tabular-nums ${
+            active ? 'bg-emerald-950/50 border-emerald-400' : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-white">${m.name}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${statusCls}">${m.reachStatus} ${m.powerPct.toFixed(0)}%</span>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between">
+              <div>
+                <span class="text-2xl font-black text-emerald-300">${m.line.toFixed(2)}</span>
+                <span class="text-[10px] text-amber-300 font-bold ml-1">PB ${m.pbSheet.toFixed(2)}</span>
+              </div>
+              <div class="text-right text-[11px] text-slate-300">
+                <div>${m.cliques}c · ${m.pbClick.toFixed(2)}PBc</div>
+                <div class="text-[10px] text-sky-300">${m.calText}</div>
+              </div>
+            </div>
+            ${m.errNote ? `<div class="mt-1.5 text-[10px] text-amber-300/90">${m.errNote}</div>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderPlusTable() {
+      const club = Math.max(150, state.maxClubDist);
+      document.getElementById('plusTableBody').innerHTML = OPTIONS_274_PLUS.map((r) => {
+        if (r.err && r.pctBase === 0) {
+          return `
+            <tr>
+              <td class="py-2 pr-2 font-bold text-slate-300">${r.name}</td>
+              <td class="py-2 pr-2 text-slate-500">-</td>
+              <td class="py-2 pr-2 text-slate-500">-</td>
+              <td class="py-2 text-rose-300 font-bold">${r.err}</td>
+            </tr>
+          `;
+        }
+        const scaledPct = clampNum(r.pctBase * (274 / club), 40, 140, r.pctBase);
+        const flag = r.err ? r.err : scaledPct > 102 ? 'เกินเกจ' : scaledPct >= 97 ? 'ปริ่ม' : 'ตีถึง';
+        const flagCls = flag.includes('เกิน') || flag.includes('#') ? 'text-rose-300' : flag === 'ปริ่ม' ? 'text-amber-300' : 'text-emerald-300';
+        return `
+          <tr>
+            <td class="py-2 pr-2 font-bold text-white">${r.name}</td>
+            <td class="py-2 pr-2 text-amber-300 font-bold">${r.pb.toFixed(2)} / ${(r.pb / 4).toFixed(2)}</td>
+            <td class="py-2 pr-2 text-slate-200">${scaledPct.toFixed(1)}%</td>
+            <td class="py-2 font-bold ${flagCls}">${flag}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function applyCourseHole() {
+      const course = document.getElementById('courseSelect').value;
+      const hole = document.getElementById('holeSelect').value;
+      if (hole === 'h2') {
+        state.distance = 227.73;
+        state.height = -3.65;
+        document.getElementById('courseNote').textContent = `${course.replace('_', ' ').toUpperCase()} · Hole 2: เติม 227.73y / -3.65m`;
+      } else if (hole === 'h10') {
+        state.distance = 220.95;
+        state.height = -5.24;
+        document.getElementById('courseNote').textContent = `${course.replace('_', ' ').toUpperCase()} · Hole 10: เติม 220.95y / -5.24m`;
+      } else {
+        document.getElementById('courseNote').textContent = `${course.replace('_', ' ').toUpperCase()} · Hole 4: ใน 274+.xlsx มี #N/A ต้องใช้ค่าอ้างอิงเอง`;
+      }
+      saveState();
+      syncInputs();
+      recalculate();
+      showToast('เติมค่าหลุมแล้ว');
+    }
+
+    function saveShotProfile() {
+      const nameInput = document.getElementById('profileName');
+      const name = (nameInput.value || '').trim() || `ช็อต ${state.distance}y W${state.wind}`;
+      state.profiles.unshift({
+        id: Date.now(),
+        name,
+        mode: state.pinnedMode,
+        windMode: state.windMode,
+        distance: state.distance,
+        height: state.height,
+        wind: state.wind,
+        angle: state.angle,
+        spin: state.spin,
+        curve: state.curve,
+        psMode: state.psMode
+      });
+      state.profiles = state.profiles.slice(0, 15);
+      nameInput.value = '';
+      saveState();
+      renderProfiles();
+      showToast('บันทึกโปรไฟล์ช็อตแล้ว');
+    }
+
+    function loadShotProfile(id) {
+      const p = state.profiles.find(x => x.id === id);
+      if (!p) return;
+      state = { ...state, ...p };
+      saveState();
+      syncInputs();
+      recalculate();
+      switchTab('calc');
+      showToast(`เรียกใช้ ${p.name}`);
+    }
+
+    function clearProfiles() {
+      state.profiles = [];
+      saveState();
+      renderProfiles();
+    }
+
+    function renderProfiles() {
+      const box = document.getElementById('profileList');
+      if (!state.profiles.length) {
+        box.innerHTML = '<div class="text-xs text-slate-500 text-center py-3">ยังไม่มีโปรไฟล์ช็อตที่บันทึก</div>';
+        return;
+      }
+      box.innerHTML = state.profiles.map(p => `
+        <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs tabular-nums">
+          <div class="min-w-0">
+            <div class="font-extrabold text-white truncate">${p.name}</div>
+            <div class="text-[10px] text-slate-400">${p.distance}y · ${p.height}m · W${p.wind}@${p.angle}° · Spin ${p.spin}</div>
+          </div>
+          <button onclick="loadShotProfile(${p.id})" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold shrink-0">
+            เรียกใช้
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      ['calc', 'profiles', 'tables'].forEach((t) => {
+        document.getElementById('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tabBtn' + t[0].toUpperCase() + t.slice(1));
+        btn.className = t === tab
+          ? 'py-2.5 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950 transition'
+          : 'py-2.5 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition';
+      });
+      if (tab === 'profiles') renderProfiles();
+      if (tab === 'tables') renderPlusTable();
+    }
+
+    function toggleCompactBar(enable) {
+      state.compactBar = Boolean(enable);
+      saveState();
+      document.getElementById('topCompactStrip').classList.toggle('hidden', !state.compactBar);
+      document.getElementById('bottomCompactBar').classList.toggle('hidden', !state.compactBar);
+      document.getElementById('appRoot').classList.toggle('pt-14', state.compactBar);
+    }
+
+    function copyShotSummary() {
+      const pinned = computedModes.find(x => x.id === state.pinnedMode) || computedModes[0];
+      const degEst = pinned.pbSheet * state.degPerPb;
+      const pinEst = pinned.pbSheet * state.pinPerPb;
+      const text = `${pinned.name} (${state.windMode === 'head' ? 'ต้าน' : 'ส่ง'}) | ${state.distance}y ${state.height}m W${state.wind}@${state.angle}° | ลาย ${pinned.line.toFixed(2)} | PB ${pinned.pbSheet.toFixed(2)} (1c=${pinned.pbClick.toFixed(2)}) | จอ ${degEst.toFixed(2)}°/${pinEst.toFixed(2)}y | ${pinned.reachStatus} ${pinned.powerPct.toFixed(1)}%`;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('คัดลอกสรุปแล้ว');
+      } catch (e) {
+        showToast('คัดลอกไม่สำเร็จ');
+      }
+    }
+
+    function openExportModal() {
+      document.getElementById('exportModal').classList.remove('hidden');
+      setExportFormat(exportFormat);
+    }
+
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.add('hidden');
+    }
+
+    function setExportFormat(fmt) {
+      exportFormat = fmt;
+      const area = document.getElementById('exportArea');
+      if (fmt === 'json') {
+        area.value = JSON.stringify({ state, modes: computedModes }, null, 2);
+      } else {
+        const header = 'mode,line,pb_sheet,pb_click,power_pct,status,cal\n';
+        const rows = computedModes.map(m =>
+          `"${m.name}",${m.line.toFixed(2)},${m.pbSheet.toFixed(2)},${m.pbClick.toFixed(2)},${m.powerPct.toFixed(1)},"${m.reachStatus}","${m.calText}"`
+        );
+        area.value = header + rows.join('\n');
+      }
+    }
+
+    function copyExportText() {
+      const area = document.getElementById('exportArea');
+      area.select();
+      document.execCommand('copy');
+      showToast('คัดลอกข้อมูลแล้ว');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('opacity-0', '-translate-y-2');
+      t.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        t.classList.remove('opacity-100', 'translate-y-0');
+        t.classList.add('opacity-0', '-translate-y-2');
+      }, 1400);
+    }
+
+    initSelectors();
+    syncInputs();
+    recalculate();
+    toggleCompactBar(state.compactBar);
+    switchTab(state.activeTab || 'calc');
+  </script>
 </body>
 </html>
