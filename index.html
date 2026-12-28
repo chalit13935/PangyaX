@@ -1,1010 +1,396 @@
-<!DOCTYPE html>
-<html lang="th" class="dark">
+html = """<!DOCTYPE html>
+<html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#064e3b" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="PangyaX Calc" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23064e3b'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%2310b981' fill-opacity='0.25' stroke='%2334d399' stroke-width='3'/%3E%3Cpath d='M32 14v24m0 0l10-7m-10 7l-10-7' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
-  <title>PangyaX All-in-One Calculator</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    * {
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-    }
-    body {
-      background-color: #070d12;
-      color: #f1f5f9;
-      font-family: "Noto Sans Thai", Inter, sans-serif;
-      overscroll-behavior-y: contain;
-    }
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-    .glass {
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      background: rgba(7, 13, 18, 0.92);
-    }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PangyaX Mobile — แรงตี &amp; องศาให้ลาย</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --card: #121826;
+    --card2: #172033;
+    --border: #25324d;
+    --text: #eef2ff;
+    --muted: #8fa1c2;
+    --accent: #22c55e;
+    --accent2: #38bdf8;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 12px;
+    padding-bottom: 36px;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+  }
+  .title { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+  .sub { font-size: 11px; color: var(--muted); }
+  .btn-sm {
+    background: var(--card2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .btn-sm:active { transform: scale(0.97); }
+  .hero {
+    background: linear-gradient(160deg, #132238 0%, #0f1726 100%);
+    border: 1px solid #2b456b; border-radius: 18px; padding: 14px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .hero-box {
+    background: rgba(8, 13, 22, 0.72); border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 14px; padding: 12px;
+  }
+  .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .val-power { font-size: 36px; font-weight: 900; line-height: 1.05; color: var(--accent); margin-top: 4px; }
+  .val-angle { font-size: 30px; font-weight: 900; line-height: 1.1; color: var(--accent2); margin-top: 4px; }
+  .meta { font-size: 12px; color: #cbd5e1; margin-top: 6px; }
+  .status-row {
+    grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding-top: 2px;
+  }
+  .badge {
+    font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 999px;
+    background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35);
+  }
+  .badge.warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
+  .badge.danger { background: rgba(239, 68, 68, 0.18); color: #f87171; border-color: rgba(239, 68, 68, 0.45); }
+  .copy-btn {
+    background: var(--accent); color: #052e16; border: none; border-radius: 10px;
+    padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .step-row { display: flex; align-items: center; gap: 5px; }
+  .step-btn {
+    width: 38px; height: 42px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--text); font-size: 18px; font-weight: 800; cursor: pointer; flex: none;
+  }
+  .step-btn:active { background: #243352; }
+  input[type="number"], select {
+    width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border);
+    background: #0b101b; color: var(--text); font-size: 15px; font-weight: 700;
+    text-align: center; padding: 0 8px; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent2); }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .seg button {
+    height: 38px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .seg button.active {
+    background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border-color: var(--accent2);
+  }
+  .wind-dir { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .wind-dir button {
+    height: 36px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card2); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .wind-dir button.active {
+    background: rgba(245, 158, 11, 0.2); color: #fde68a; border-color: var(--warn);
+  }
+  .sub-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mini {
+    background: #0c121e; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px;
+  }
+  .mini .k { font-size: 10px; color: var(--muted); }
+  .mini .v { font-size: 14px; font-weight: 800; margin-top: 2px; }
+  details {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px;
+  }
+  summary { font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
+  .fine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+</style>
 </head>
-<body class="min-h-screen pb-28 selection:bg-emerald-500/30">
-  <!-- Toast Notification (แทน alert/confirm) -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-2 transition-all duration-200">
-    <div id="toastText" class="px-4 py-2 rounded-full bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/30">
-      คัดลอกแล้ว
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="title">PangyaX มือถือ</div>
+      <div class="sub">ไม้ตั้งต้น · แรงตี · องศาให้ลาย (หาร 186)</div>
     </div>
+    <button class="btn-sm" id="resetBtn" type="button">รีเซ็ต</button>
   </div>
 
-  <!-- Top Compact Overlay Strip -->
-  <div id="topCompactStrip" class="hidden fixed top-0 inset-x-0 z-40 glass border-b border-emerald-400/40 px-3 py-2">
-    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0 tabular-nums">
-        <span id="stripModeBadge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold shrink-0">Dunk 1w</span>
-        <span id="stripLine" class="text-xl font-black text-white">3.29</span>
-        <span class="text-[11px] text-slate-400 shrink-0">PB</span>
-        <span id="stripPb" class="text-sm font-extrabold text-amber-300 shrink-0">6.29</span>
-        <span id="stripReach" class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold shrink-0">ตีถึง</span>
+  <section class="hero">
+    <div class="hero-box">
+      <div class="lbl">แรงตี (% เกจ)</div>
+      <div class="val-power" id="outPower">0.0%</div>
+      <div class="meta" id="outEffDist">ระยะเทียบ: 0.0y</div>
+    </div>
+    <div class="hero-box">
+      <div class="lbl">องศาให้ลาย</div>
+      <div class="val-angle" id="outAngle">0.00°</div>
+      <div class="meta" id="outLine">ลาย 186: 0.00 · PB: 0.00</div>
+    </div>
+    <div class="status-row">
+      <span class="badge" id="statusBadge">ตีถึง</span>
+      <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="grid2">
+      <div class="field">
+        <label for="clubMax">ไม้ตั้งต้น (ระยะ 1W สูงสุด y)</label>
+        <div class="step-row">
+          <button class="step-btn" data-step="clubMax:-1" type="button">-</button>
+          <input id="clubMax" type="number" step="1" value="262">
+          <button class="step-btn" data-step="clubMax:1" type="button">+</button>
+        </div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="copyShotSummary()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-xs font-bold text-emerald-300 border border-slate-700">
-          Copy
-        </button>
-        <button onclick="toggleCompactBar(false)" class="px-2.5 py-1.5 rounded-lg bg-emerald-400 active:bg-emerald-300 text-xs font-black text-slate-950">
-          ขยาย
-        </button>
+      <div class="field">
+        <label for="shotType">ท่าตี</label>
+        <select id="shotType">
+          <option value="dunk">Dunk (ดั๊ง)</option>
+          <option value="toma">Tomahawk (โทมา)</option>
+          <option value="bs">Backspin (สปินหลัง)</option>
+        </select>
       </div>
     </div>
-  </div>
 
-  <!-- Bottom Compact Bar (โหมดแถบจิ๋วด้านล่างตามคำขอ) -->
-  <div id="bottomCompactBar" class="hidden fixed bottom-0 inset-x-0 z-40 glass border-t border-emerald-400/50 px-3 py-2.5">
-    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2 tabular-nums">
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <span id="botMode" class="text-xs font-black text-emerald-300 truncate">Dunk 1w</span>
-          <span id="botStatus" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold">BASE</span>
-        </div>
-        <div class="text-xs text-slate-300">
-          ลาย <strong id="botLine" class="text-white text-sm">3.29</strong> ·
-          PB <strong id="botPb" class="text-amber-300">6.29</strong> ·
-          <span id="botAnglePin" class="text-sky-300">0.08° / 0.3y</span>
-        </div>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="copyShotSummary()" class="px-2.5 py-2 rounded-xl bg-slate-800 text-emerald-300 border border-slate-700 text-xs font-bold">
-          Copy สรุป
-        </button>
-        <button onclick="toggleCompactBar(false)" class="px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black">
-          ขยาย
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- App Container -->
-  <div id="appRoot" class="max-w-2xl mx-auto px-3 pt-3 space-y-3">
-    <!-- Header (ไม่มีปุ่มดาวน์โหลด index.html เด็ดขาด) -->
-    <header class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-300 font-black text-sm">
-          PX
-        </div>
-        <div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <h1 class="text-sm sm:text-base font-black text-white tracking-tight">PangyaX Stable Panel</h1>
-            <span id="syncStatusBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              ตรงฐาน 274.000
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-400">Offline Deterministic · Safe Clamp · No Drive</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5">
-        <button onclick="toggleCompactBar(true)" class="px-2.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/40 text-xs font-extrabold">
-          แถบจิ๋ว
-        </button>
-        <button onclick="resetAllDefaults()" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 text-xs font-extrabold">
-          รีเซ็ต
-        </button>
-        <button onclick="openExportModal()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold">
-          ส่งออก
-        </button>
-      </div>
-    </header>
-
-    <!-- Wind Toggle & Deterministic Wind Calc Bar -->
-    <section class="bg-slate-900/85 border border-slate-800 rounded-2xl p-2.5 space-y-2">
-      <div class="grid grid-cols-3 gap-2">
-        <button id="btnHead" onclick="setWindMode('head')" class="py-2.5 rounded-xl text-xs font-extrabold border transition">
-          ลมต้าน (Head)
-        </button>
-        <button id="btnTail" onclick="setWindMode('tail')" class="py-2.5 rounded-xl text-xs font-extrabold border transition">
-          ลมส่ง (Tail)
-        </button>
-        <button onclick="computeWindNow()" class="py-2.5 rounded-xl text-xs font-black border bg-sky-500/20 border-sky-400 text-sky-200 active:scale-95 transition">
-          คำนวณลม
-        </button>
-      </div>
-
-      <div class="grid grid-cols-3 gap-1.5 text-center tabular-nums">
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
-          <div class="text-[10px] text-slate-400">ลมขวาง (W·sin)</div>
-          <div id="windCrossVal" class="text-sm font-black text-emerald-300">5.54</div>
-        </div>
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
-          <div class="text-[10px] text-slate-400">ลมส่ง/ต้าน (W·cos)</div>
-          <div id="windLongVal" class="text-sm font-black text-amber-300">-7.09</div>
-        </div>
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
-          <div class="text-[10px] text-slate-400">ชดเชยระยะ (y)</div>
-          <div id="windDistAdj" class="text-sm font-black text-sky-300">+3.9y</div>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-        <button onclick="applyPreset('bm10_220')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-emerald-300">
-          BM#10 (220.9y/-5.24m/W6/46.5°)
-        </button>
-        <button onclick="applyPreset('274_base')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-amber-300">
-          274.000 (230.83y/-3.1m/W9/38.03°)
-        </button>
-        <button onclick="applyPreset('plus_236')" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] font-bold text-sky-300">
-          274+ (236.1y/+5.8m/W2/60°)
-        </button>
-      </div>
-    </section>
-
-    <!-- Hero Panel -->
-    <section class="bg-gradient-to-br from-slate-900 via-emerald-950/35 to-slate-950 border border-emerald-500/40 rounded-3xl p-4 shadow-xl space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="reachBadge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">ตีถึง</span>
-          <select id="pinnedModeSelect" onchange="setPinnedMode(this.value)" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-white focus:outline-none focus:border-emerald-400"></select>
-        </div>
-        <button onclick="copyShotSummary()" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black active:scale-95 transition">
-          Copy สรุป
-        </button>
-      </div>
-
-      <div class="grid grid-cols-12 gap-2.5 items-end tabular-nums">
-        <div class="col-span-6 sm:col-span-5 bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
-          <div class="text-[10px] text-slate-400 font-semibold">ลายทั้งหมด (Total Line)</div>
-          <div id="heroLine" class="text-4xl sm:text-5xl font-black text-white leading-none mt-1">3.29</div>
-          <div id="heroSubNote" class="text-[11px] text-emerald-300 font-bold mt-1.5">Cliques 1 · Resto 1.37</div>
-        </div>
-
-        <div class="col-span-6 sm:col-span-7 grid grid-cols-2 gap-1.5">
-          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
-            <div class="text-[10px] text-slate-400">PB ชีต (÷0.217)</div>
-            <div id="heroPbSheet" class="text-lg font-black text-amber-300">6.29</div>
-          </div>
-          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
-            <div class="text-[10px] text-slate-400">1 คลิก = 1 PB</div>
-            <div id="heroPbClick" class="text-lg font-black text-emerald-300">0.71</div>
-          </div>
-          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
-            <div class="text-[10px] text-slate-400">% เกจ / ระยะเทียบ</div>
-            <div id="heroPower" class="text-xs font-extrabold text-white mt-1">93.9% · 257.3y</div>
-          </div>
-          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2">
-            <div class="text-[10px] text-slate-400">คาลิเปอร์ / สปิน</div>
-            <div id="heroCalSpin" class="text-xs font-extrabold text-sky-300 mt-1">257R · Spin 9</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4-Tick-Per-Side Scorebar (8 ticks total) + Screen PB Calibration -->
-      <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-3 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <span class="font-bold text-slate-200">แถบสกอร์บาร์ (ฝั่งละ 4 ขีด / รวม 8 ขีด)</span>
-          <div class="flex items-center gap-1">
-            <button id="scaleBtnSheet" onclick="setPbScale('sheet')" class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px]">0.217</button>
-            <button id="scaleBtnClick" onclick="setPbScale('click')" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]">1c=1PB</button>
-            <button id="scaleBtnScreen" onclick="setPbScale('screen')" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]">จอจริง</button>
-          </div>
-        </div>
-
-        <!-- 8-tick visual bar -->
-        <div class="relative h-7 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden grid grid-cols-8">
-          <div class="border-r border-slate-700/80"></div>
-          <div class="border-r border-slate-700/80"></div>
-          <div class="border-r border-slate-700/80"></div>
-          <div class="border-r-2 border-emerald-400/80"></div>
-          <div class="border-r border-slate-700/80"></div>
-          <div class="border-r border-slate-700/80"></div>
-          <div class="border-r border-slate-700/80"></div>
-          <div></div>
-          <div id="scorebarFill" class="absolute inset-y-0 left-0 bg-gradient-to-r from-emerald-500/40 to-amber-400/60 transition-all duration-150" style="width:70%"></div>
-          <div id="scorebarMarker" class="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_8px_#fff] transition-all duration-150" style="left:70%"></div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 tabular-nums">
-          <span id="scorebarReadout">มาร์ก: 6.29 / 8.85 (ฝั่งซ้าย 4 · ฝั่งขวา 4)</span>
-          <span id="screenCalReadout" class="text-sky-300 font-bold">เทียบจอ: 0.50° · 1.89y</span>
-        </div>
-      </div>
-
-      <!-- Spin / Curve / PS Controls -->
-      <div class="grid grid-cols-3 gap-2 tabular-nums">
-        <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2">
-          <div class="flex justify-between text-[10px] text-slate-400 mb-1">
-            <span>Spin</span>
-            <span id="spinSheetHint" class="text-emerald-300 font-bold">ชีต: 9</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <button onclick="stepVal('spin', -1)" class="w-7 h-7 rounded-lg bg-slate-800 font-bold">-</button>
-            <input id="spin" type="number" step="1" oninput="onInput()" class="w-full h-7 bg-slate-900 border border-slate-700 rounded-lg text-center text-xs font-bold" />
-            <button onclick="stepVal('spin', 1)" class="w-7 h-7 rounded-lg bg-slate-800 font-bold">+</button>
-          </div>
-        </div>
-        <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2">
-          <div class="flex justify-between text-[10px] text-slate-400 mb-1">
-            <span>Curve</span>
-            <span class="text-slate-400">-30..+30</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <button onclick="stepVal('curve', -5)" class="w-7 h-7 rounded-lg bg-slate-800 font-bold">-</button>
-            <input id="curve" type="number" step="1" oninput="onInput()" class="w-full h-7 bg-slate-900 border border-slate-700 rounded-lg text-center text-xs font-bold" />
-            <button onclick="stepVal('curve', 5)" class="w-7 h-7 rounded-lg bg-slate-800 font-bold">+</button>
-          </div>
-        </div>
-        <div class="bg-slate-950/75 border border-slate-800 rounded-xl p-2">
-          <div class="text-[10px] text-slate-400 mb-1">Power Shot (PS)</div>
-          <select id="psMode" onchange="onInput()" class="w-full h-7 bg-slate-900 border border-slate-700 rounded-lg px-1.5 text-xs font-bold text-amber-300">
-            <option value="none">ไม่ใช้ PS</option>
-            <option value="1ps">1 PS</option>
-            <option value="2ps">2 PS</option>
-          </select>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tabs -->
-    <nav class="grid grid-cols-3 gap-1.5 bg-slate-900 border border-slate-800 rounded-2xl p-1">
-      <button id="tabBtnCalc" onclick="switchTab('calc')" class="py-2.5 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950 transition">
-        คำนวณ & โหมด
-      </button>
-      <button id="tabBtnProfiles" onclick="switchTab('profiles')" class="py-2.5 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition">
-        สนาม & โปรไฟล์
-      </button>
-      <button id="tabBtnTables" onclick="switchTab('tables')" class="py-2.5 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition">
-        274+ & ตาราง
-      </button>
-    </nav>
-
-    <!-- TAB 1: CALC & 12 MODES -->
-    <div id="tabCalc" class="space-y-3">
-      <!-- Safe Guardrail Inputs -->
-      <section class="grid grid-cols-2 gap-2">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-            <span class="font-bold text-slate-200">ระยะหลุม (y)</span>
-            <span>80–420</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="stepVal('distance', -5)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">-</button>
-            <input id="distance" type="number" step="0.01" oninput="onInput()" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl text-center text-sm font-black tabular-nums text-white" />
-            <button onclick="stepVal('distance', 5)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">+</button>
-          </div>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-            <span class="font-bold text-slate-200">สูงต่ำ (m, +/-)</span>
-            <span>-40..+40</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="stepVal('height', -0.5)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">-</button>
-            <input id="height" type="number" step="0.05" oninput="onInput()" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl text-center text-sm font-black tabular-nums text-white" />
-            <button onclick="stepVal('height', 0.5)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">+</button>
-          </div>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-            <span class="font-bold text-slate-200">แรงลม (m/s)</span>
-            <span>0–30</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="stepVal('wind', -1)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">-</button>
-            <input id="wind" type="number" step="0.5" oninput="onInput()" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl text-center text-sm font-black tabular-nums text-amber-300" />
-            <button onclick="stepVal('wind', 1)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">+</button>
-          </div>
-        </div>
-
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3">
-          <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-            <span class="font-bold text-slate-200">องศาลม (°)</span>
-            <span>0–90°</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="stepVal('angle', -1)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">-</button>
-            <input id="angle" type="number" step="0.05" oninput="onInput()" class="w-full h-10 bg-slate-950 border border-slate-700 rounded-xl text-center text-sm font-black tabular-nums text-emerald-300" />
-            <button onclick="stepVal('angle', 1)" class="w-10 h-10 rounded-xl bg-slate-800 font-black">+</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Slopes, Max Club Yardage & Screen PB Calibration -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2.5">
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-1">ลูกเอียง</label>
-            <input id="lie" type="number" step="0.1" oninput="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-bold tabular-nums" />
-          </div>
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-1">กรีนเอียง</label>
-            <input id="slope" type="number" step="0.1" oninput="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-bold tabular-nums" />
-          </div>
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-1">ลูกจม (0/1)</label>
-            <select id="sink" onchange="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg px-2 text-xs font-bold text-emerald-300">
-              <option value="0">0 (ปกติ)</option>
-              <option value="1">1 (ลูกจม)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-1">ระยะไม้สูงสุด (1W)</label>
-            <input id="maxClubDist" type="number" step="1" oninput="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-bold text-amber-300 tabular-nums" />
-          </div>
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-1">จอ: ° / 1 PB</label>
-            <input id="degPerPb" type="number" step="0.01" oninput="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-bold text-sky-300 tabular-nums" />
-          </div>
-          <div>
-            <label class="block text-[10px] text-slate-400 mb-1">จอ: พิน(y) / 1 PB</label>
-            <input id="pinPerPb" type="number" step="0.05" oninput="onInput()" class="w-full h-9 bg-slate-950 border border-slate-700 rounded-lg text-center text-xs font-bold text-sky-300 tabular-nums" />
-          </div>
-        </div>
-      </section>
-
-      <!-- 12 Modes Grid -->
-      <section class="space-y-2">
-        <div class="flex items-center justify-between px-0.5">
-          <h2 class="text-xs font-extrabold text-slate-200">12 โหมด (274.000.xlsx) — แตะเพื่อปัก</h2>
-          <span class="text-[10px] text-slate-400">เช็กระยะตีถึง/ปริ่ม/เกินเกจ</span>
-        </div>
-        <div id="modesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-      </section>
+    <div class="seg" id="psSeg">
+      <button data-ps="0" class="active" type="button">No PS</button>
+      <button data-ps="1" type="button">1 PS</button>
+      <button data-ps="2" type="button">2 PS</button>
     </div>
 
-    <!-- TAB 2: COURSE & SHOT PROFILES -->
-    <div id="tabProfiles" class="hidden space-y-3">
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
-        <h2 class="text-sm font-extrabold text-emerald-300">เลือกสนาม / หลุม (Inclinações Ref)</h2>
-        <div class="grid grid-cols-2 gap-2">
-          <select id="courseSelect" onchange="applyCourseHole()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
-            <option value="blue_lagoon">Blue Lagoon</option>
-            <option value="blue_moon">Blue Moon</option>
-            <option value="pink_wind">Pink Wind</option>
-            <option value="blue_water">Blue Water</option>
-            <option value="ice_spa">Ice Spa</option>
-            <option value="west_wis">West Wis</option>
-          </select>
-          <select id="holeSelect" onchange="applyCourseHole()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
-            <option value="h2">Hole 2 (227.73y / -3.65m)</option>
-            <option value="h10">Hole 10 (220.95y / -5.24m)</option>
-            <option value="h4_warn">Hole 4 (Pink Wind #N/A Ref)</option>
-          </select>
+    <div class="grid2">
+      <div class="field">
+        <label for="dist">ระยะหลุม (y)</label>
+        <div class="step-row">
+          <button class="step-btn" data-step="dist:-0.5" type="button">-</button>
+          <input id="dist" type="number" step="0.1" value="224.42">
+          <button class="step-btn" data-step="dist:0.5" type="button">+</button>
         </div>
-        <div id="courseNote" class="text-xs text-slate-300 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
-          เติมค่าตั้งต้นของสนามและหลุมโดยไม่พึ่ง Google Drive
-        </div>
-      </section>
-
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-extrabold text-white">บันทึกโปรไฟล์ช็อต (ไม่หายตอนรีเฟรช)</h2>
-          <button onclick="clearProfiles()" class="text-[11px] text-rose-300 font-bold">ล้างทั้งหมด</button>
-        </div>
-        <div class="flex gap-2">
-          <input id="profileName" type="text" placeholder="เช่น BM#10 Dunk 1w" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-          <button onclick="saveShotProfile()" class="px-3.5 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black">
-            บันทึกโปรไฟล์ช็อต
-          </button>
-        </div>
-        <div id="profileList" class="space-y-1.5"></div>
-      </section>
-    </div>
-
-    <!-- TAB 3: 274+ OPTIONS & ERROR GUARD -->
-    <div id="tabTables" class="hidden space-y-3">
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-extrabold text-white">ตัวเลือกจาก 274+.xlsx (กรองสถานะเออเรอร์)</h2>
-          <span class="text-[10px] text-amber-300 font-bold">เช็ก &le;100% เกจ</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs tabular-nums">
-            <thead class="text-[10px] text-slate-400 border-b border-slate-800">
-              <tr>
-                <th class="py-2 pr-2">ตัวเลือก</th>
-                <th class="py-2 pr-2">PB / PB÷4</th>
-                <th class="py-2 pr-2">% เกจ</th>
-                <th class="py-2">สถานะ</th>
-              </tr>
-            </thead>
-            <tbody id="plusTableBody" class="divide-y divide-slate-800/70"></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <!-- Export Modal -->
-  <div id="exportModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-3">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-black text-white">ส่งออก JSON / CSV</h3>
-        <button onclick="closeExportModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold">✕</button>
       </div>
-      <div class="flex gap-2">
-        <button onclick="setExportFormat('json')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">JSON</button>
-        <button onclick="setExportFormat('csv')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold">CSV</button>
-        <button onclick="copyExportText()" class="ml-auto px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black">Copy</button>
-      </div>
-      <textarea id="exportArea" rows="8" readonly class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-3 text-[11px] font-mono text-emerald-200"></textarea>
-    </div>
-  </div>
-
-  <script>
-    // 12 โหมดอ้างอิงจาก 274.000.xlsx (ค่าฐานสำหรับเคส 230.83y / W9 / -3.1m / 38.03°)
-    const MODES_274 = [
-      { id: 'toma_1w',    name: 'โทมาฮอค 1w',      short: 'โทมา 1w',  hwi: 0.92,  powerBase: 288, calBase: 234, suffix: 'L', spinRef: null, baseLineHead: 3.17, baseLineTail: 3.04, errNote: '#VALUE! ในชีตเดิม (Clamp)' },
-      { id: 'dunk_1w',    name: 'Dunk 1w',         short: 'Dunk 1w',  hwi: 1.06,  powerBase: 244, calBase: 268, suffix: '',  spinRef: 9,    baseLineHead: 5.09, baseLineTail: 4.73, errNote: null },
-      { id: 'bs_1w',      name: 'สปินหลัง 1w',     short: 'BS 1w',    hwi: 1.12,  powerBase: 262, calBase: 256, suffix: 'L', spinRef: null, baseLineHead: 5.68, baseLineTail: 5.00, errNote: null },
-      { id: 'toma_2g_1w', name: 'โทมาฮอค 2เกจ 1w', short: 'โทมา2G',   hwi: 0.88,  powerBase: 306, calBase: 220, suffix: '',  spinRef: null, baseLineHead: 2.97, baseLineTail: 2.85, errNote: '#VALUE! ในชีตเดิม (Clamp)' },
-      { id: 'toma_2w',    name: 'โทมาฮอค 2w',      short: 'โทมา 2w',  hwi: 0.98,  powerBase: 280, calBase: 232, suffix: '',  spinRef: null, baseLineHead: 3.86, baseLineTail: 3.67, errNote: null },
-      { id: 'dunk_2w',    name: 'Dunk 2w',         short: 'Dunk 2w',  hwi: 1.15,  powerBase: 236, calBase: 249, suffix: '',  spinRef: 8,    baseLineHead: 6.44, baseLineTail: 5.93, errNote: '#REF! ในชีตเดิม (Clamp)' },
-      { id: 'bs_2w',      name: 'สปินหลัง 2w',     short: 'BS 2w',    hwi: 1.20,  powerBase: 249, calBase: 250, suffix: 'L', spinRef: null, baseLineHead: 6.80, baseLineTail: 6.23, errNote: null },
-      { id: 'spk_1w',     name: 'สไปส์ 1w',        short: 'SPK 1w',   hwi: 1.365, powerBase: 352, calBase: 213, suffix: '',  spinRef: null, baseLineHead: 5.91, baseLineTail: 5.76, errNote: null },
-      { id: 'toma_3w',    name: 'โทมาฮอค 3w',      short: 'โทมา 3w',  hwi: 1.05,  powerBase: 264, calBase: 231, suffix: 'L', spinRef: null, baseLineHead: 4.84, baseLineTail: 4.54, errNote: null },
-      { id: 'dunk_g_1w',  name: 'ดั๊ง+เกจ 1w',      short: 'Dunk+G',   hwi: 1.08,  powerBase: 250, calBase: 271, suffix: '',  spinRef: 9,    baseLineHead: 5.09, baseLineTail: 4.73, errNote: null },
-      { id: 'bs_g_1w',    name: 'สปินหลัง+เกจ 1w', short: 'BS+G',     hwi: 1.04,  powerBase: 269, calBase: 258, suffix: 'L', spinRef: null, baseLineHead: 5.21, baseLineTail: 4.63, errNote: null },
-      { id: 'spk_2g_1w',  name: 'สไปส์ 2เกจ 1w',   short: 'SPK 2G',   hwi: 1.365, powerBase: 386, calBase: 206, suffix: '',  spinRef: null, baseLineHead: 5.60, baseLineTail: 5.45, errNote: null }
-    ];
-
-    // ตัวเลือกอ้างอิงจาก 274+.xlsx พร้อมสถานะเออเรอร์
-    const OPTIONS_274_PLUS = [
-      { name: 'Toma 1w',      pb: 4.50, pctBase: 86.5,  span: 1.00, err: null },
-      { name: 'Toma 1w 2PS',  pb: 4.03, pctBase: 84.3,  span: 1.05, err: null },
-      { name: '1w Dunk 30',   pb: 7.66, pctBase: 95.7,  span: 0.96, err: null },
-      { name: 'Spike 1w 2PS', pb: 8.97, pctBase: 81.1,  span: 1.12, err: null },
-      { name: 'Dunk 1w',      pb: 7.40, pctBase: 99.6,  span: 0.95, err: null },
-      { name: 'Dunk 2w',      pb: 9.35, pctBase: 104.7, span: 0.92, err: '#REF! / เกินเกจ' },
-      { name: 'Dunk 3w',      pb: 10.1, pctBase: 111.5, span: 0.90, err: '#REF! / เกินเกจ' },
-      { name: 'Pink Wind H4', pb: 0,    pctBase: 0,     span: 1.00, err: '#N/A ในชีต' }
-    ];
-
-    const STORAGE_KEY = 'pangyax_stable_v2';
-    const DEFAULT_STATE = {
-      windMode: 'head',
-      pbScale: 'sheet',
-      pinnedMode: 'dunk_1w',
-      activeTab: 'calc',
-      distance: 220.9,
-      height: -5.24,
-      wind: 6,
-      angle: 46.5,
-      lie: 0,
-      slope: 0,
-      sink: 0,
-      maxClubDist: 274,
-      degPerPb: 0.08,
-      pinPerPb: 0.30,
-      spin: 9,
-      curve: 0,
-      psMode: 'none',
-      compactBar: false,
-      profiles: []
-    };
-
-    let state = loadState();
-    let computedModes = [];
-    let exportFormat = 'json';
-
-    function clampNum(val, min, max, fallback) {
-      const n = Number(val);
-      if (!Number.isFinite(n)) return fallback;
-      return Math.min(max, Math.max(min, n));
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { ...DEFAULT_STATE };
-        const p = JSON.parse(raw);
-        return {
-          ...DEFAULT_STATE,
-          ...p,
-          profiles: Array.isArray(p.profiles) ? p.profiles : []
-        };
-      } catch (e) {
-        return { ...DEFAULT_STATE };
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
-    }
-
-    function initSelectors() {
-      const sel = document.getElementById('pinnedModeSelect');
-      sel.innerHTML = MODES_274.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-      sel.value = state.pinnedMode;
-    }
-
-    function syncInputs() {
-      document.getElementById('pinnedModeSelect').value = state.pinnedMode;
-      document.getElementById('distance').value = state.distance;
-      document.getElementById('height').value = state.height;
-      document.getElementById('wind').value = state.wind;
-      document.getElementById('angle').value = state.angle;
-      document.getElementById('lie').value = state.lie;
-      document.getElementById('slope').value = state.slope;
-      document.getElementById('sink').value = String(state.sink);
-      document.getElementById('maxClubDist').value = state.maxClubDist;
-      document.getElementById('degPerPb').value = state.degPerPb;
-      document.getElementById('pinPerPb').value = state.pinPerPb;
-      document.getElementById('spin').value = state.spin;
-      document.getElementById('curve').value = state.curve;
-      document.getElementById('psMode').value = state.psMode;
-
-      const isHead = state.windMode === 'head';
-      document.getElementById('btnHead').className = isHead
-        ? 'py-2.5 rounded-xl text-xs font-extrabold border bg-emerald-500/20 border-emerald-400 text-emerald-300'
-        : 'py-2.5 rounded-xl text-xs font-extrabold border bg-slate-950 border-slate-800 text-slate-400';
-      document.getElementById('btnTail').className = !isHead
-        ? 'py-2.5 rounded-xl text-xs font-extrabold border bg-amber-500/20 border-amber-400 text-amber-300'
-        : 'py-2.5 rounded-xl text-xs font-extrabold border bg-slate-950 border-slate-800 text-slate-400';
-
-      const scales = ['sheet', 'click', 'screen'];
-      scales.forEach(s => {
-        const el = document.getElementById('scaleBtn' + s[0].toUpperCase() + s.slice(1));
-        el.className = state.pbScale === s
-          ? 'px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px]'
-          : 'px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold text-[10px]';
-      });
-    }
-
-    function stepVal(id, delta) {
-      const el = document.getElementById(id);
-      const next = (parseFloat(el.value) || 0) + delta;
-      el.value = Number(next.toFixed(3));
-      onInput();
-    }
-
-    function onInput() {
-      state.distance = clampNum(document.getElementById('distance').value, 80, 420, 220.9);
-      state.height = clampNum(document.getElementById('height').value, -40, 40, -5.24);
-      state.wind = clampNum(document.getElementById('wind').value, 0, 30, 6);
-      state.angle = clampNum(document.getElementById('angle').value, 0, 90, 46.5);
-      state.lie = clampNum(document.getElementById('lie').value, -5, 5, 0);
-      state.slope = clampNum(document.getElementById('slope').value, -5, 5, 0);
-      state.sink = clampNum(document.getElementById('sink').value, 0, 1, 0);
-      state.maxClubDist = clampNum(document.getElementById('maxClubDist').value, 150, 400, 274);
-      state.degPerPb = clampNum(document.getElementById('degPerPb').value, 0.01, 2, 0.08);
-      state.pinPerPb = clampNum(document.getElementById('pinPerPb').value, 0.01, 5, 0.30);
-      state.spin = clampNum(document.getElementById('spin').value, -15, 15, 9);
-      state.curve = clampNum(document.getElementById('curve').value, -30, 30, 0);
-      state.psMode = document.getElementById('psMode').value || 'none';
-      saveState();
-      recalculate();
-    }
-
-    function setWindMode(mode) {
-      state.windMode = mode;
-      saveState();
-      syncInputs();
-      recalculate();
-    }
-
-    function setPbScale(scale) {
-      state.pbScale = scale;
-      saveState();
-      syncInputs();
-      recalculate();
-    }
-
-    function setPinnedMode(id) {
-      state.pinnedMode = id;
-      saveState();
-      recalculate();
-    }
-
-    function computeWindNow() {
-      recalculate();
-      showToast('คำนวณลมคงที่แล้ว');
-    }
-
-    function applyPreset(key) {
-      if (key === 'bm10_220') {
-        state = { ...state, windMode: 'head', pinnedMode: 'dunk_1w', distance: 220.9, height: -5.24, wind: 6, angle: 46.5, sink: 0, lie: 0, slope: 0, spin: 9, curve: 0, psMode: 'none' };
-      } else if (key === '274_base') {
-        state = { ...state, windMode: 'head', pinnedMode: 'toma_1w', distance: 230.83, height: -3.1, wind: 9, angle: 38.03, sink: 1, lie: 0, slope: 0, spin: 9, curve: 0, psMode: 'none' };
-      } else if (key === 'plus_236') {
-        state = { ...state, windMode: 'head', pinnedMode: 'dunk_1w', distance: 236.1, height: 5.8, wind: 2, angle: 60, sink: 0, lie: 0, slope: 0, spin: 8, curve: 0, psMode: 'none' };
-      }
-      saveState();
-      syncInputs();
-      recalculate();
-      showToast('โหลดพรีเซ็ตแล้ว');
-    }
-
-    function resetAllDefaults() {
-      state = { ...DEFAULT_STATE, profiles: state.profiles };
-      saveState();
-      syncInputs();
-      recalculate();
-      showToast('รีเซ็ตค่าเริ่มต้นแล้ว');
-    }
-
-    function recalculate() {
-      const rad = (state.angle * Math.PI) / 180;
-      const windCross = state.wind * Math.sin(rad);
-      const windLongRaw = state.wind * Math.cos(rad);
-      const windLong = state.windMode === 'head' ? -Math.abs(windLongRaw) : Math.abs(windLongRaw);
-      const windDistAdj = windLong * 0.65 - state.height * 2.1 - state.sink * 1.2;
-
-      document.getElementById('windCrossVal').textContent = windCross.toFixed(2);
-      document.getElementById('windLongVal').textContent = (windLong >= 0 ? '+' : '') + windLong.toFixed(2);
-      document.getElementById('windDistAdj').textContent = (windDistAdj >= 0 ? '+' : '') + windDistAdj.toFixed(1) + 'y';
-
-      const psBonus = state.psMode === '2ps' ? 24 : state.psMode === '1ps' ? 12 : 0;
-      const spinAdj = (state.spin - 8) * 0.04;
-      const curveAdj = state.curve * 0.015;
-      const slopeAdj = (state.lie + state.slope) * 0.15;
-      const dirFactor = state.windMode === 'head' ? 1.0 : 0.94;
-
-      const isExactBaseCase =
-        Math.abs(state.distance - 230.83) < 0.02 &&
-        Math.abs(state.wind - 9) < 0.02 &&
-        Math.abs(state.angle - 38.03) < 0.05 &&
-        Math.abs(state.height + 3.1) < 0.05;
-
-      const badge = document.getElementById('syncStatusBadge');
-      badge.textContent = isExactBaseCase ? 'ตรงฐาน 274.000' : 'คำนวณปรับเอง';
-      badge.className = isExactBaseCase
-        ? 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-        : 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30';
-
-      computedModes = MODES_274.map((m) => {
-        const refLine = state.windMode === 'head' ? m.baseLineHead : m.baseLineTail;
-        const line = isExactBaseCase
-          ? refLine
-          : clampNum(windCross * m.hwi * 0.56 * dirFactor + slopeAdj + spinAdj + curveAdj, 0.2, 18, refLine);
-        const cliques = Math.floor(line / 1.92);
-        const resto = clampNum(line - cliques * 1.92, 0, 1.919, 0);
-        const pbSheet = resto / 0.217;
-        const pbClick = resto / 1.92;
-
-        const effDist = clampNum(state.distance - windDistAdj - psBonus, 50, 420, state.distance);
-        const powerPct = (effDist / Math.max(150, state.maxClubDist)) * 100;
-        const calVal = Math.round(clampNum(m.calBase + (powerPct - 92) * 1.4, 150, 320, m.calBase));
-
-        let reachStatus = 'ตีถึง';
-        if (powerPct > 102) reachStatus = 'เกินเกจ';
-        else if (powerPct >= 97) reachStatus = 'ปริ่ม';
-
-        return {
-          ...m,
-          line,
-          cliques,
-          resto,
-          pbSheet,
-          pbClick,
-          effDist,
-          powerPct,
-          calText: `${calVal}${m.suffix}`,
-          reachStatus
-        };
-      });
-
-      const pinned = computedModes.find(x => x.id === state.pinnedMode) || computedModes[0];
-      document.getElementById('spinSheetHint').textContent = pinned.spinRef != null ? `ชีต: ${pinned.spinRef}` : 'ชีต: -';
-      document.getElementById('heroLine').textContent = pinned.line.toFixed(2);
-      document.getElementById('heroSubNote').textContent = `Cliques ${pinned.cliques} · Resto ${pinned.resto.toFixed(2)} (${state.windMode === 'head' ? 'ลมต้าน' : 'ลมส่ง'})`;
-      document.getElementById('heroPbSheet').textContent = pinned.pbSheet.toFixed(2);
-      document.getElementById('heroPbClick').textContent = pinned.pbClick.toFixed(2);
-      document.getElementById('heroPower').textContent = `${pinned.powerPct.toFixed(1)}% · ${pinned.effDist.toFixed(1)}y`;
-      document.getElementById('heroCalSpin').textContent = `${pinned.calText} · Spin ${state.spin}`;
-
-      const reachBadge = document.getElementById('reachBadge');
-      reachBadge.textContent = pinned.reachStatus;
-      reachBadge.className = pinned.reachStatus === 'เกินเกจ'
-        ? 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40'
-        : pinned.reachStatus === 'ปริ่ม'
-          ? 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40'
-          : 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
-
-      // Scorebar 4-tick-per-side (8 ticks total)
-      const maxTick = state.pbScale === 'click' ? 1.0 : 8.85;
-      const markVal = state.pbScale === 'click' ? pinned.pbClick : pinned.pbSheet;
-      const pctBar = clampNum((markVal / maxTick) * 100, 0, 100, 0);
-      document.getElementById('scorebarFill').style.width = `${pctBar.toFixed(1)}%`;
-      document.getElementById('scorebarMarker').style.left = `${pctBar.toFixed(1)}%`;
-      document.getElementById('scorebarReadout').textContent =
-        `มาร์ก: ${markVal.toFixed(2)} / ${maxTick} (ซ้าย 4 · ขวา 4)`;
-
-      const degEst = pinned.pbSheet * state.degPerPb;
-      const pinEst = pinned.pbSheet * state.pinPerPb;
-      document.getElementById('screenCalReadout').textContent =
-        `เทียบจอ: ${degEst.toFixed(2)}° · ${pinEst.toFixed(2)}y`;
-
-      // Sync Compact Bars
-      document.getElementById('stripModeBadge').textContent = pinned.short;
-      document.getElementById('stripLine').textContent = pinned.line.toFixed(2);
-      document.getElementById('stripPb').textContent = pinned.pbSheet.toFixed(2);
-      document.getElementById('stripReach').textContent = pinned.reachStatus;
-
-      document.getElementById('botMode').textContent = pinned.name;
-      document.getElementById('botStatus').textContent = pinned.reachStatus;
-      document.getElementById('botLine').textContent = pinned.line.toFixed(2);
-      document.getElementById('botPb').textContent = pinned.pbSheet.toFixed(2);
-      document.getElementById('botAnglePin').textContent = `${degEst.toFixed(2)}° / ${pinEst.toFixed(2)}y`;
-
-      renderModesGrid();
-      renderPlusTable();
-    }
-
-    function renderModesGrid() {
-      const grid = document.getElementById('modesGrid');
-      grid.innerHTML = computedModes.map((m) => {
-        const active = m.id === state.pinnedMode;
-        const statusCls = m.reachStatus === 'เกินเกจ'
-          ? 'bg-rose-500/20 text-rose-300'
-          : m.reachStatus === 'ปริ่ม'
-            ? 'bg-amber-500/20 text-amber-300'
-            : 'bg-emerald-500/20 text-emerald-300';
-        return `
-          <button onclick="setPinnedMode('${m.id}')" class="text-left rounded-2xl p-3 border transition tabular-nums ${
-            active ? 'bg-emerald-950/50 border-emerald-400' : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
-          }">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold text-white">${m.name}</span>
-              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${statusCls}">${m.reachStatus} ${m.powerPct.toFixed(0)}%</span>
-            </div>
-            <div class="mt-2 flex items-baseline justify-between">
-              <div>
-                <span class="text-2xl font-black text-emerald-300">${m.line.toFixed(2)}</span>
-                <span class="text-[10px] text-amber-300 font-bold ml-1">PB ${m.pbSheet.toFixed(2)}</span>
-              </div>
-              <div class="text-right text-[11px] text-slate-300">
-                <div>${m.cliques}c · ${m.pbClick.toFixed(2)}PBc</div>
-                <div class="text-[10px] text-sky-300">${m.calText}</div>
-              </div>
-            </div>
-            ${m.errNote ? `<div class="mt-1.5 text-[10px] text-amber-300/90">${m.errNote}</div>` : ''}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderPlusTable() {
-      const club = Math.max(150, state.maxClubDist);
-      document.getElementById('plusTableBody').innerHTML = OPTIONS_274_PLUS.map((r) => {
-        if (r.err && r.pctBase === 0) {
-          return `
-            <tr>
-              <td class="py-2 pr-2 font-bold text-slate-300">${r.name}</td>
-              <td class="py-2 pr-2 text-slate-500">-</td>
-              <td class="py-2 pr-2 text-slate-500">-</td>
-              <td class="py-2 text-rose-300 font-bold">${r.err}</td>
-            </tr>
-          `;
-        }
-        const scaledPct = clampNum(r.pctBase * (274 / club), 40, 140, r.pctBase);
-        const flag = r.err ? r.err : scaledPct > 102 ? 'เกินเกจ' : scaledPct >= 97 ? 'ปริ่ม' : 'ตีถึง';
-        const flagCls = flag.includes('เกิน') || flag.includes('#') ? 'text-rose-300' : flag === 'ปริ่ม' ? 'text-amber-300' : 'text-emerald-300';
-        return `
-          <tr>
-            <td class="py-2 pr-2 font-bold text-white">${r.name}</td>
-            <td class="py-2 pr-2 text-amber-300 font-bold">${r.pb.toFixed(2)} / ${(r.pb / 4).toFixed(2)}</td>
-            <td class="py-2 pr-2 text-slate-200">${scaledPct.toFixed(1)}%</td>
-            <td class="py-2 font-bold ${flagCls}">${flag}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function applyCourseHole() {
-      const course = document.getElementById('courseSelect').value;
-      const hole = document.getElementById('holeSelect').value;
-      if (hole === 'h2') {
-        state.distance = 227.73;
-        state.height = -3.65;
-        document.getElementById('courseNote').textContent = `${course.replace('_', ' ').toUpperCase()} · Hole 2: เติม 227.73y / -3.65m`;
-      } else if (hole === 'h10') {
-        state.distance = 220.95;
-        state.height = -5.24;
-        document.getElementById('courseNote').textContent = `${course.replace('_', ' ').toUpperCase()} · Hole 10: เติม 220.95y / -5.24m`;
-      } else {
-        document.getElementById('courseNote').textContent = `${course.replace('_', ' ').toUpperCase()} · Hole 4: ใน 274+.xlsx มี #N/A ต้องใช้ค่าอ้างอิงเอง`;
-      }
-      saveState();
-      syncInputs();
-      recalculate();
-      showToast('เติมค่าหลุมแล้ว');
-    }
-
-    function saveShotProfile() {
-      const nameInput = document.getElementById('profileName');
-      const name = (nameInput.value || '').trim() || `ช็อต ${state.distance}y W${state.wind}`;
-      state.profiles.unshift({
-        id: Date.now(),
-        name,
-        mode: state.pinnedMode,
-        windMode: state.windMode,
-        distance: state.distance,
-        height: state.height,
-        wind: state.wind,
-        angle: state.angle,
-        spin: state.spin,
-        curve: state.curve,
-        psMode: state.psMode
-      });
-      state.profiles = state.profiles.slice(0, 15);
-      nameInput.value = '';
-      saveState();
-      renderProfiles();
-      showToast('บันทึกโปรไฟล์ช็อตแล้ว');
-    }
-
-    function loadShotProfile(id) {
-      const p = state.profiles.find(x => x.id === id);
-      if (!p) return;
-      state = { ...state, ...p };
-      saveState();
-      syncInputs();
-      recalculate();
-      switchTab('calc');
-      showToast(`เรียกใช้ ${p.name}`);
-    }
-
-    function clearProfiles() {
-      state.profiles = [];
-      saveState();
-      renderProfiles();
-    }
-
-    function renderProfiles() {
-      const box = document.getElementById('profileList');
-      if (!state.profiles.length) {
-        box.innerHTML = '<div class="text-xs text-slate-500 text-center py-3">ยังไม่มีโปรไฟล์ช็อตที่บันทึก</div>';
-        return;
-      }
-      box.innerHTML = state.profiles.map(p => `
-        <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs tabular-nums">
-          <div class="min-w-0">
-            <div class="font-extrabold text-white truncate">${p.name}</div>
-            <div class="text-[10px] text-slate-400">${p.distance}y · ${p.height}m · W${p.wind}@${p.angle}° · Spin ${p.spin}</div>
-          </div>
-          <button onclick="loadShotProfile(${p.id})" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold shrink-0">
-            เรียกใช้
-          </button>
+      <div class="field">
+        <label for="elev">ความสูงหลุม (m, +/-)</label>
+        <div class="step-row">
+          <button class="step-btn" data-step="elev:-0.2" type="button">-</button>
+          <input id="elev" type="number" step="0.1" value="-4.0">
+          <button class="step-btn" data-step="elev:0.2" type="button">+</button>
         </div>
-      `).join('');
-    }
+      </div>
+    </div>
 
-    function switchTab(tab) {
-      state.activeTab = tab;
-      saveState();
-      ['calc', 'profiles', 'tables'].forEach((t) => {
-        document.getElementById('tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById('tabBtn' + t[0].toUpperCase() + t.slice(1));
-        btn.className = t === tab
-          ? 'py-2.5 rounded-xl text-xs font-extrabold bg-emerald-400 text-slate-950 transition'
-          : 'py-2.5 rounded-xl text-xs font-extrabold text-slate-300 hover:text-white transition';
-      });
-      if (tab === 'profiles') renderProfiles();
-      if (tab === 'tables') renderPlusTable();
-    }
+    <div class="grid2">
+      <div class="field">
+        <label for="wind">แรงลม (m)</label>
+        <div class="step-row">
+          <button class="step-btn" data-step="wind:-1" type="button">-</button>
+          <input id="wind" type="number" step="0.5" min="0" value="5">
+          <button class="step-btn" data-step="wind:1" type="button">+</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="deg">องศาลม (0–90°)</label>
+        <div class="step-row">
+          <button class="step-btn" data-step="deg:-1" type="button">-</button>
+          <input id="deg" type="number" step="0.5" min="0" max="90" value="45">
+          <button class="step-btn" data-step="deg:1" type="button">+</button>
+        </div>
+      </div>
+    </div>
 
-    function toggleCompactBar(enable) {
-      state.compactBar = Boolean(enable);
-      saveState();
-      document.getElementById('topCompactStrip').classList.toggle('hidden', !state.compactBar);
-      document.getElementById('bottomCompactBar').classList.toggle('hidden', !state.compactBar);
-      document.getElementById('appRoot').classList.toggle('pt-14', state.compactBar);
-    }
+    <div class="wind-dir" id="windDir">
+      <button data-dir="tail" class="active" type="button">ลมส่ง ▲</button>
+      <button data-dir="head" type="button">ลมต้าน ▼</button>
+      <button data-dir="left" type="button">ซ้าย ◀</button>
+      <button data-dir="right" type="button">ขวา ▶</button>
+    </div>
 
-    function copyShotSummary() {
-      const pinned = computedModes.find(x => x.id === state.pinnedMode) || computedModes[0];
-      const degEst = pinned.pbSheet * state.degPerPb;
-      const pinEst = pinned.pbSheet * state.pinPerPb;
-      const text = `${pinned.name} (${state.windMode === 'head' ? 'ต้าน' : 'ส่ง'}) | ${state.distance}y ${state.height}m W${state.wind}@${state.angle}° | ลาย ${pinned.line.toFixed(2)} | PB ${pinned.pbSheet.toFixed(2)} (1c=${pinned.pbClick.toFixed(2)}) | จอ ${degEst.toFixed(2)}°/${pinEst.toFixed(2)}y | ${pinned.reachStatus} ${pinned.powerPct.toFixed(1)}%`;
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast('คัดลอกสรุปแล้ว');
-      } catch (e) {
-        showToast('คัดลอกไม่สำเร็จ');
-      }
-    }
+    <div class="field">
+      <label for="spin">แรงสปิน</label>
+      <div class="step-row">
+        <button class="step-btn" data-step="spin:-1" type="button">-</button>
+        <input id="spin" type="number" step="1" value="9">
+        <button class="step-btn" data-step="spin:1" type="button">+</button>
+      </div>
+    </div>
 
-    function openExportModal() {
-      document.getElementById('exportModal').classList.remove('hidden');
-      setExportFormat(exportFormat);
-    }
+    <div class="sub-grid">
+      <div class="mini"><div class="k">ลมขวาง (W·sin)</div><div class="v" id="mCross">0.00</div></div>
+      <div class="mini"><div class="k">ลมส่ง/ต้าน (W·cos)</div><div class="v" id="mLong">0.00</div></div>
+      <div class="mini"><div class="k">ชดเชยรวม</div><div class="v" id="mComp">0.0y</div></div>
+    </div>
+  </section>
 
-    function closeExportModal() {
-      document.getElementById('exportModal').classList.add('hidden');
-    }
+  <details>
+    <summary>จูนตัวหาร 186 / คาลิเบรตหน้าจอ</summary>
+    <div class="fine-grid">
+      <div class="field">
+        <label for="div186">ตัวหารลาย (ตั้งต้น 186)</label>
+        <input id="div186" type="number" step="0.1" value="186">
+      </div>
+      <div class="field">
+        <label for="degScale">ตัวหารแปลงองศา (ตั้งต้น 10)</label>
+        <input id="degScale" type="number" step="0.05" value="10">
+      </div>
+      <div class="field">
+        <label for="elevFactor">ชดเชยสูง/ต่ำ (y ต่อ m)</label>
+        <input id="elevFactor" type="number" step="0.1" value="3.0">
+      </div>
+      <div class="field">
+        <label for="windFactor">ชดเชยลม (y ต่อ m)</label>
+        <input id="windFactor" type="number" step="0.1" value="1.15">
+      </div>
+    </div>
+  </details>
+</div>
 
-    function setExportFormat(fmt) {
-      exportFormat = fmt;
-      const area = document.getElementById('exportArea');
-      if (fmt === 'json') {
-        area.value = JSON.stringify({ state, modes: computedModes }, null, 2);
-      } else {
-        const header = 'mode,line,pb_sheet,pb_click,power_pct,status,cal\n';
-        const rows = computedModes.map(m =>
-          `"${m.name}",${m.line.toFixed(2)},${m.pbSheet.toFixed(2)},${m.pbClick.toFixed(2)},${m.powerPct.toFixed(1)},"${m.reachStatus}","${m.calText}"`
-        );
-        area.value = header + rows.join('\n');
-      }
-    }
+<script>
+const KEY = "pangyax_mobile_v1";
+const defaults = {
+  clubMax: 262, shotType: "dunk", ps: 0,
+  dist: 224.42, elev: -4.0, wind: 5, deg: 45,
+  dir: "tail", spin: 9,
+  div186: 186, degScale: 10, elevFactor: 3.0, windFactor: 1.15
+};
+let state = { ...defaults };
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (saved) state = { ...defaults, ...saved };
+} catch (_) {}
 
-    function copyExportText() {
-      const area = document.getElementById('exportArea');
-      area.select();
-      document.execCommand('copy');
-      showToast('คัดลอกข้อมูลแล้ว');
-    }
+const $ = (id) => document.getElementById(id);
+function syncInputs() {
+  ["clubMax","shotType","dist","elev","wind","deg","spin","div186","degScale","elevFactor","windFactor"].forEach(k => {
+    $(k).value = state[k];
+  });
+  document.querySelectorAll("#psSeg button").forEach(b => b.classList.toggle("active", Number(b.dataset.ps) === Number(state.ps)));
+  document.querySelectorAll("#windDir button").forEach(b => b.classList.toggle("active", b.dataset.dir === state.dir));
+}
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      document.getElementById('toastText').textContent = msg;
-      t.classList.remove('opacity-0', '-translate-y-2');
-      t.classList.add('opacity-100', 'translate-y-0');
-      setTimeout(() => {
-        t.classList.remove('opacity-100', 'translate-y-0');
-        t.classList.add('opacity-0', '-translate-y-2');
-      }, 1400);
-    }
+function calc() {
+  const clubMax = Math.max(120, Number(state.clubMax) || 262);
+  const dist = Math.max(20, Number(state.dist) || 0);
+  const elev = Number(state.elev) || 0;
+  const wind = Math.max(0, Number(state.wind) || 0);
+  const deg = Math.min(90, Math.max(0, Number(state.deg) || 0));
+  const spin = Number(state.spin) || 0;
+  const div186 = Math.max(1, Number(state.div186) || 186);
+  const degScale = Math.max(0.1, Number(state.degScale) || 10);
+  const elevFactor = Number(state.elevFactor) || 3.0;
+  const windFactor = Number(state.windFactor) || 1.15;
 
-    initSelectors();
+  const rad = deg * Math.PI / 180;
+  const wSin = wind * Math.sin(rad);
+  const wCos = wind * Math.cos(rad);
+
+  // ลมส่ง (-) ลดระยะที่ต้องตี, ลมต้าน (+) เพิ่มระยะที่ต้องตี
+  let longSign = 0;
+  let crossSign = 0;
+  if (state.dir === "tail") { longSign = -1; crossSign = 1; }
+  else if (state.dir === "head") { longSign = 1; crossSign = 1; }
+  else if (state.dir === "left") { crossSign = -1; longSign = 0.25; }
+  else if (state.dir === "right") { crossSign = 1; longSign = 0.25; }
+
+  const shotMult = state.shotType === "dunk" ? 1.06 : state.shotType === "bs" ? 1.03 : 0.98;
+  const psBonus = Number(state.ps) === 1 ? 10 : Number(state.ps) === 2 ? 20 : 0;
+
+  const elevComp = elev * elevFactor;
+  const windComp = longSign * wCos * windFactor;
+  const totalComp = elevComp + windComp;
+
+  const effDist = Math.max(10, (dist + totalComp) * shotMult);
+  const capDist = clubMax + psBonus;
+  const pct = (effDist / capDist) * 100;
+
+  const line186 = dist / div186;
+  const spinAdj = (spin - 5) * 0.015;
+  const totalLine = (crossSign * wSin * 0.14) + spinAdj;
+  const pb = totalLine / 0.217;
+  const angleDeg = totalLine * degScale;
+
+  $("outPower").textContent = pct.toFixed(1) + "%";
+  $("outEffDist").textContent = `ระยะเทียบ: ${effDist.toFixed(1)}y / ${capDist.toFixed(0)}y`;
+  $("outAngle").textContent = `${angleDeg >= 0 ? "ขวา " : "ซ้าย "}${Math.abs(angleDeg).toFixed(2)}°`;
+  $("outLine").textContent = `ลาย 186: ${line186.toFixed(2)} · PB: ${pb.toFixed(2)}`;
+
+  $("mCross").textContent = (crossSign * wSin).toFixed(2);
+  $("mLong").textContent = (longSign * wCos >= 0 ? "+" : "") + (longSign * wCos).toFixed(2);
+  $("mComp").textContent = (totalComp >= 0 ? "+" : "") + totalComp.toFixed(1) + "y";
+
+  const badge = $("statusBadge");
+  badge.className = "badge";
+  if (pct > 100 && Number(state.ps) < 2) {
+    badge.classList.add("danger");
+    badge.textContent = "เกินเกจ — เปิด PS หรือเปลี่ยนท่า";
+  } else if (pct >= 96) {
+    badge.classList.add("warn");
+    badge.textContent = "ปริ่ม 100%";
+  } else {
+    badge.textContent = "ตีถึง";
+  }
+
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+}
+
+["clubMax","shotType","dist","elev","wind","deg","spin","div186","degScale","elevFactor","windFactor"].forEach(k => {
+  $(k).addEventListener("input", () => {
+    state[k] = $(k).type === "number" ? Number($(k).value) : $(k).value;
+    calc();
+  });
+});
+
+document.querySelectorAll(".step-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const [k, delta] = btn.dataset.step.split(":");
+    const next = (Number(state[k]) || 0) + Number(delta);
+    state[k] = Math.round(next * 100) / 100;
     syncInputs();
-    recalculate();
-    toggleCompactBar(state.compactBar);
-    switchTab(state.activeTab || 'calc');
-  </script>
+    calc();
+  });
+});
+
+document.querySelectorAll("#psSeg button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.ps = Number(btn.dataset.ps);
+    syncInputs();
+    calc();
+  });
+});
+
+document.querySelectorAll("#windDir button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.dir = btn.dataset.dir;
+    syncInputs();
+    calc();
+  });
+});
+
+$("resetBtn").addEventListener("click", () => {
+  state = { ...defaults };
+  syncInputs();
+  calc();
+});
+
+$("copyBtn").addEventListener("click", () => {
+  const txt = `${$("outPower").textContent} | ${$("outAngle").textContent} | ${$("outEffDist").textContent} | ${$("outLine").textContent}`;
+  navigator.clipboard?.writeText(txt);
+  $("copyBtn").textContent = "Copied";
+  setTimeout(() => { $("copyBtn").textContent = "Copy"; }, 1200);
+});
+
+syncInputs();
+calc();
+</script>
 </body>
 </html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html)
+print("Saved index.html, bytes:", len(html.encode("utf-8")))
