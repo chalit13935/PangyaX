@@ -2,1149 +2,230 @@
 <html lang="th" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pangya XLab Calculator — แปลงค่าและคำนวณช็อต</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070d0b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Pangya XLab Beam Calc</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Noto Sans Thai', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            arcade: {
-              bg: '#070d0b',
-              surface: '#0e1915',
-              card: '#13221c',
-              border: '#1f382e',
-              emerald: '#10b981',
-              emeraldBright: '#34d399',
-              gold: '#eab308',
-              goldLight: '#fde047',
-            }
-          }
-        }
-      }
-    };
-  </script>
   <style>
-    /* Custom Golf-Arcade Styling */
-    body {
+    html, body {
+      min-height: 100dvh;
       background-color: #070d0b;
       color: #ecfdf5;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.14), transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(234, 179, 8, 0.08), transparent 35%),
-        linear-gradient(180deg, #070d0b 0%, #09120f 100%);
-      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom);
     }
-    .glass-panel {
-      background: linear-gradient(180deg, rgba(19, 34, 28, 0.92) 0%, rgba(12, 22, 18, 0.96) 100%);
-      border: 1px solid rgba(52, 211, 153, 0.18);
-      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    }
-    .gold-glow {
-      box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.35), 0 8px 24px -6px rgba(234, 179, 8, 0.25);
-    }
-    .compass-ring {
-      background: conic-gradient(
-        from 0deg,
-        rgba(52, 211, 153, 0.25) 0deg 89deg,
-        rgba(234, 179, 8, 0.25) 90deg 179deg,
-        rgba(248, 113, 113, 0.25) 180deg 269deg,
-        rgba(56, 189, 248, 0.25) 270deg 360deg
-      );
-    }
-    .num-tabular {
-      font-variant-numeric: tabular-nums;
-    }
-    /* Custom scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0a1410; }
-    ::-webkit-scrollbar-thumb { background: #224236; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+    .num-tabular { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
-    <div class="flex items-center gap-2.5 rounded-2xl bg-emerald-950/95 border border-emerald-400/50 px-4 py-3 text-sm text-emerald-100 shadow-2xl backdrop-blur-md">
-      <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-      <span id="toastText">คัดลอกเรียบร้อยแล้ว</span>
-    </div>
-  </div>
-
-  <!-- Header -->
-  <header class="sticky top-0 z-30 border-b border-emerald-500/15 bg-[#070d0b]/85 backdrop-blur-xl">
-    <div class="mx-auto max-w-7xl px-4 py-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-800 text-amber-300 shadow-lg border border-amber-400/30">
-          <!-- Golf Flag SVG -->
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M5 21V4" stroke-linecap="round" />
-            <path d="M5 4l12 4-12 5V4z" fill="currentColor" fill-opacity="0.25" stroke-linejoin="round" />
-            <ellipse cx="12" cy="20" rx="7" ry="1.8" stroke-opacity="0.5" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Pangya XLab Calculator</h1>
-            <span class="rounded-full bg-amber-500/15 border border-amber-400/40 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">XLAB MOD</span>
-          </div>
-          <p class="text-xs text-emerald-200/70">เครื่องคิดเลขคำนวณช็อต แปลงหน่วย และปรับเทียบค่า (Calibration)</p>
-        </div>
+<body class="antialiased">
+  <main class="mx-auto max-w-md px-3.5 py-4 space-y-3.5">
+    <header class="flex items-center justify-between gap-2 rounded-2xl border border-emerald-500/25 bg-[#0e1915] px-3.5 py-2.5">
+      <div>
+        <h1 class="text-base font-bold text-white">Pangya XLab Beam Calc</h1>
+        <p class="text-[11px] text-emerald-300/80">ไม่ปัดเลขกลางทาง • เซฟอัตโนมัติ</p>
       </div>
+      <button id="btnReset" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200">
+        รีเซ็ต
+      </button>
+    </header>
 
-      <!-- Profile Switcher & Quick Actions -->
-      <div class="flex flex-wrap items-center gap-2">
-        <label class="sr-only" for="profileSelect">โปรไฟล์</label>
-        <select id="profileSelect" class="rounded-xl bg-arcade-card border border-emerald-500/30 px-3 py-2 text-xs sm:text-sm text-emerald-100 focus:border-amber-400 focus:outline-none">
-          <option value="default">โปรไฟล์: Default Club Table</option>
-          <option value="xlab_custom">โปรไฟล์: Custom XLab Profile</option>
-        </select>
-        <button id="btnResetAll" type="button" class="rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs sm:text-sm text-slate-300 hover:border-amber-400/50 hover:text-amber-200 transition">
-          รีเซ็ตค่า
-        </button>
+    <!-- ผลลัพธ์หลัก 3 การ์ด -->
+    <section class="grid grid-cols-3 gap-2">
+      <div class="rounded-2xl border border-amber-400/40 bg-[#13221c] p-3">
+        <div class="text-[10px] font-semibold text-amber-300">แรงตี (y)</div>
+        <div id="outPowerY" class="mt-1 text-2xl font-extrabold text-white num-tabular">259.8</div>
+        <div id="outMaxHint" class="text-[10px] text-emerald-300/80 num-tabular">เต็ม 264y</div>
       </div>
-    </div>
-
-    <!-- Primary Navigation Tabs -->
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 pb-2.5">
-      <nav class="flex gap-1.5 overflow-x-auto pb-1" aria-label="Tabs">
-        <button data-tab="shot" class="tab-btn active flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold whitespace-nowrap bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 transition">
-          <span>คำนวณช็อต (Shot Calc)</span>
-        </button>
-        <button data-tab="convert" class="tab-btn flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium whitespace-nowrap text-emerald-100/70 hover:bg-emerald-950/70 hover:text-white border border-transparent transition">
-          <span>แปลงค่าด่วน (Converters)</span>
-        </button>
-        <button data-tab="clubs" class="tab-btn flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium whitespace-nowrap text-emerald-100/70 hover:bg-emerald-950/70 hover:text-white border border-transparent transition">
-          <span>ตารางไม้กอล์ฟ (Clubs)</span>
-        </button>
-        <button data-tab="calibration" class="tab-btn flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium whitespace-nowrap text-emerald-100/70 hover:bg-emerald-950/70 hover:text-white border border-transparent transition">
-          <span>ปรับเทียบ XLab (Calibration)</span>
-        </button>
-      </nav>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
-    <!-- Subtle XLab Calibration Disclaimer -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-100">
-      <div class="flex items-start sm:items-center gap-2.5">
-        <span class="mt-0.5 sm:mt-0 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-400/20 text-amber-300 font-bold">!</span>
-        <p>
-          <strong class="text-amber-300">หมายเหตุ:</strong> ค่าฟิสิกส์ของเซิร์ฟเวอร์/ม็อด Pangya XLab อาจแตกต่างกันตามแพตช์หรือเซ็ตอุปกรณ์ คุณสามารถปรับตัวคูณ <span class="font-semibold text-white">K / Slope / Wind</span> ได้ที่แท็บ <button type="button" data-jump-tab="calibration" class="underline text-amber-300 hover:text-amber-200">Calibration</button>
-        </p>
+      <div class="rounded-2xl border border-emerald-500/30 bg-[#13221c] p-3">
+        <div class="text-[10px] font-semibold text-emerald-300">หลอด (%)</div>
+        <div id="outPct" class="mt-1 text-2xl font-extrabold text-emerald-300 num-tabular">98.4</div>
+        <div id="outRatio" class="text-[10px] text-slate-300 num-tabular">0.984</div>
       </div>
-      <span id="activeCalBadge" class="shrink-0 rounded-lg bg-black/30 px-2.5 py-1 text-[11px] text-amber-200 num-tabular">
-        K: 1.00 | Slope: 1.00 | Wind: 1.00
-      </span>
-    </div>
-
-    <!-- TAB 1: MAIN SHOT CALCULATOR -->
-    <section id="tab-shot" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Inputs Column -->
-      <div class="lg:col-span-7 space-y-5">
-        <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
-          <div class="flex items-center justify-between border-b border-emerald-500/15 pb-3">
-            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
-              พารามิเตอร์ช็อต (Shot Inputs)
-            </h2>
-            <button id="btnAutoClub" type="button" class="rounded-xl bg-emerald-500/15 border border-emerald-400/35 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition">
-              เลือกไม้ที่เหมาะให้อัตโนมัติ
-            </button>
-          </div>
-
-          <!-- Club & Lie -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="clubSelect" class="block text-xs font-semibold uppercase tracking-wider text-emerald-200/80 mb-1.5">
-                ไม้กอล์ฟ (Club)
-              </label>
-              <select id="clubSelect" class="w-full rounded-2xl bg-arcade-bg border border-emerald-500/30 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"></select>
-              <p id="clubMaxHint" class="mt-1 text-[11px] text-emerald-300/75 num-tabular">ระยะสูงสุด: 280.0 yd</p>
-            </div>
-
-            <div>
-              <label for="lieSelect" class="block text-xs font-semibold uppercase tracking-wider text-emerald-200/80 mb-1.5">
-                สภาพพื้น (Lie / Terrain)
-              </label>
-              <select id="lieSelect" class="w-full rounded-2xl bg-arcade-bg border border-emerald-500/30 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none">
-                <option value="fairway">Fairway (100%)</option>
-                <option value="rough">Rough (88%)</option>
-                <option value="bunker">Bunker (82%)</option>
-                <option value="slope">Slope / Uphill-Side Lie (94%)</option>
-              </select>
-              <p id="lieHint" class="mt-1 text-[11px] text-emerald-300/75">สูญเสียพลังเล็กน้อยตามสภาพพื้น</p>
-            </div>
-          </div>
-
-          <!-- Distance & Elevation -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="rounded-2xl bg-arcade-bg/80 border border-emerald-500/20 p-4">
-              <div class="flex items-center justify-between mb-2">
-                <label for="distanceInput" class="text-xs font-semibold text-emerald-200">ระยะทาง (yd)</label>
-                <span id="distanceMeters" class="text-xs text-emerald-400 num-tabular">≈ 219.5 m</span>
-              </div>
-              <input id="distanceInput" type="number" step="0.1" value="240" class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-3 py-2 text-lg font-bold text-white num-tabular focus:border-amber-400 focus:outline-none" />
-              <input id="distanceRange" type="range" min="10" max="380" step="0.5" value="240" class="mt-3 w-full accent-emerald-400 cursor-pointer" />
-            </div>
-
-            <div class="rounded-2xl bg-arcade-bg/80 border border-emerald-500/20 p-4">
-              <div class="flex items-center justify-between mb-2">
-                <label for="elevationInput" class="text-xs font-semibold text-emerald-200">ความสูงต่างระดับ (m)</label>
-                <span id="elevationBadge" class="text-xs text-amber-300 num-tabular">ราบ (0.0m)</span>
-              </div>
-              <input id="elevationInput" type="number" step="0.1" value="0" class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-3 py-2 text-lg font-bold text-white num-tabular focus:border-amber-400 focus:outline-none" />
-              <input id="elevationRange" type="range" min="-45" max="45" step="0.5" value="0" class="mt-3 w-full accent-amber-400 cursor-pointer" />
-            </div>
-          </div>
-
-          <!-- Wind Speed & Interactive Compass -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center rounded-2xl bg-arcade-bg/80 border border-emerald-500/20 p-4">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <label for="windSpeedInput" class="text-xs font-semibold text-emerald-200">ความเร็วลม (m/s)</label>
-                <span id="windTypeLabel" class="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">ลมส่ง</span>
-              </div>
-              <input id="windSpeedInput" type="number" step="0.1" min="0" max="15" value="4.0" class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-3 py-2 text-lg font-bold text-white num-tabular focus:border-amber-400 focus:outline-none" />
-              <input id="windSpeedRange" type="range" min="0" max="12" step="0.1" value="4.0" class="w-full accent-emerald-400 cursor-pointer" />
-
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label for="windAngleInput" class="text-xs font-semibold text-emerald-200">ทิศทางลม (0°–360°)</label>
-                  <span class="text-[11px] text-slate-400">0° = ลมส่งตรง, 90° = ลมขวา</span>
-                </div>
-                <input id="windAngleInput" type="number" min="0" max="360" step="1" value="45" class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-3 py-2 text-sm font-semibold text-amber-300 num-tabular focus:border-amber-400 focus:outline-none" />
-              </div>
-            </div>
-
-            <!-- Interactive Compass Dial -->
-            <div class="flex flex-col items-center justify-center py-2">
-              <div id="compassDial" role="slider" tabindex="0" aria-label="เข็มทิศทิศทางลม"
-                class="relative h-44 w-44 rounded-full compass-ring p-1.5 cursor-pointer select-none touch-none shadow-2xl">
-                <div class="relative h-full w-full rounded-full bg-[#09130f] border border-emerald-400/30 flex items-center justify-center">
-                  <!-- Cardinal markers -->
-                  <span class="absolute top-1.5 text-[10px] font-bold text-emerald-300">N (0°)</span>
-                  <span class="absolute right-2 text-[10px] font-bold text-amber-300">E (90°)</span>
-                  <span class="absolute bottom-1.5 text-[10px] font-bold text-rose-300">S (180°)</span>
-                  <span class="absolute left-2 text-[10px] font-bold text-sky-300">W (270°)</span>
-                  <!-- Wind Arrow -->
-                  <div id="compassNeedle" class="absolute inset-0 flex items-start justify-center transition-transform duration-75" style="transform: rotate(45deg);">
-                    <div class="mt-5 flex flex-col items-center">
-                      <div class="h-0 w-0 border-l-[8px] border-r-[8px] border-b-[16px] border-l-transparent border-r-transparent border-b-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.8)]"></div>
-                      <div class="h-14 w-1 bg-gradient-to-b from-amber-400 to-emerald-500/20 rounded-full"></div>
-                    </div>
-                  </div>
-                  <div class="z-10 flex h-12 w-12 flex-col items-center justify-center rounded-full bg-arcade-card border border-emerald-400/40 text-center">
-                    <span id="compassDegText" class="text-xs font-bold text-white num-tabular">45°</span>
-                    <span class="text-[9px] text-emerald-300">WIND</span>
-                  </div>
-                </div>
-              </div>
-              <div class="mt-2.5 flex gap-1.5">
-                <button type="button" data-wind-preset="0" class="rounded-lg bg-slate-800/90 px-2.5 py-1 text-[11px] text-emerald-200 hover:bg-emerald-700/60">ส่ง</button>
-                <button type="button" data-wind-preset="180" class="rounded-lg bg-slate-800/90 px-2.5 py-1 text-[11px] text-rose-200 hover:bg-rose-700/60">ต้าน</button>
-                <button type="button" data-wind-preset="90" class="rounded-lg bg-slate-800/90 px-2.5 py-1 text-[11px] text-amber-200 hover:bg-amber-700/60">ขวา</button>
-                <button type="button" data-wind-preset="270" class="rounded-lg bg-slate-800/90 px-2.5 py-1 text-[11px] text-sky-200 hover:bg-sky-700/60">ซ้าย</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Power/Break % & Spin/Curve -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="rounded-2xl bg-arcade-bg/80 border border-emerald-500/20 p-4">
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="breakPctInput" class="text-xs font-semibold text-emerald-200">Power / Break Modifier (%)</label>
-                <span id="breakPctVal" class="text-xs font-bold text-amber-300 num-tabular">0%</span>
-              </div>
-              <input id="breakPctRange" type="range" min="-25" max="25" step="0.5" value="0" class="w-full accent-amber-400 cursor-pointer" />
-              <input id="breakPctInput" type="number" step="0.5" value="0" class="mt-2 w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-3 py-1.5 text-sm text-white num-tabular focus:border-amber-400 focus:outline-none" />
-            </div>
-
-            <div class="rounded-2xl bg-arcade-bg/80 border border-emerald-500/20 p-4">
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="spinInput" class="text-xs font-semibold text-emerald-200">Spin / Curve Adjustment</label>
-                <span id="spinVal" class="text-xs font-bold text-emerald-300 num-tabular">0 (Neutral)</span>
-              </div>
-              <input id="spinRange" type="range" min="-10" max="10" step="1" value="0" class="w-full accent-emerald-400 cursor-pointer" />
-              <div class="mt-2 flex items-center justify-between gap-2">
-                <input id="spinInput" type="number" min="-10" max="10" step="1" value="0" class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-3 py-1.5 text-sm text-white num-tabular focus:border-amber-400 focus:outline-none" />
-                <select id="curveMode" class="rounded-xl bg-arcade-card border border-emerald-500/30 px-2.5 py-1.5 text-xs text-emerald-100">
-                  <option value="straight">Straight</option>
-                  <option value="draw">Draw (โค้งซ้าย)</option>
-                  <option value="fade">Fade (โค้งขวา)</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-3 pt-1">
-            <button id="btnLogShot" type="button" class="flex-1 min-w-[180px] rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg hover:from-emerald-400 hover:to-emerald-500 transition">
-              บันทึกช็อตลงประวัติ (Save to Log)
-            </button>
-            <button id="btnCopySummary" type="button" class="rounded-2xl border border-amber-400/40 bg-amber-500/15 px-5 py-3 text-sm font-semibold text-amber-200 hover:bg-amber-500/25 transition">
-              คัดลอกสรุปช็อต
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Output Cards & Shot History Column -->
-      <div class="lg:col-span-5 space-y-5">
-        <!-- Primary Power Card -->
-        <div class="glass-panel gold-glow rounded-3xl p-5 sm:p-6">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-amber-300">Required Power</span>
-            <span id="outClubBadge" class="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-3 py-0.5 text-xs font-bold text-emerald-300">1W</span>
-          </div>
-          <div class="mt-2 flex items-baseline justify-between gap-2">
-            <div class="flex items-baseline gap-1.5">
-              <span id="outPowerPct" class="text-5xl font-extrabold text-white num-tabular">85.7</span>
-              <span class="text-xl font-bold text-amber-300">%</span>
-            </div>
-            <div class="text-right">
-              <p class="text-[11px] text-emerald-200/70">ระยะเทียบเท่า (Effective)</p>
-              <p id="outEffectiveYd" class="text-base font-bold text-emerald-300 num-tabular">240.0 yd</p>
-            </div>
-          </div>
-          <!-- Power Gauge Bar -->
-          <div class="mt-4 h-3 w-full overflow-hidden rounded-full bg-slate-900 border border-emerald-500/20">
-            <div id="outPowerBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-200" style="width: 85.7%;"></div>
-          </div>
-          <p id="outPowerWarning" class="mt-2 text-xs text-emerald-200/75">อยู่ในช่วงระยะของไม้ที่เลือก</p>
-        </div>
-
-        <!-- Secondary Output Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="glass-panel rounded-2xl p-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-emerald-200/75">Adjusted Aim Offset</span>
-              <button type="button" data-copy-target="outAimOffset" class="text-[11px] text-amber-300 hover:underline">คัดลอก</button>
-            </div>
-            <p id="outAimOffset" class="mt-1.5 text-2xl font-bold text-amber-300 num-tabular">ซ้าย 1.8 ช่อง</p>
-            <p id="outAimDetail" class="mt-1 text-[11px] text-slate-400 num-tabular">ลมขวาง: 2.83 m/s</p>
-          </div>
-
-          <div class="glass-panel rounded-2xl p-4">
-            <div class="flex items-center justify-between">
-              <span class="text-xs text-emerald-200/75">Elevation Compensation</span>
-              <button type="button" data-copy-target="outElevComp" class="text-[11px] text-amber-300 hover:underline">คัดลอก</button>
-            </div>
-            <p id="outElevComp" class="mt-1.5 text-2xl font-bold text-emerald-300 num-tabular">+0.0 yd</p>
-            <p id="outElevDetail" class="mt-1 text-[11px] text-slate-400 num-tabular">ลมส่ง/ต้าน: +2.8 yd</p>
-          </div>
-        </div>
-
-        <!-- Spin & Curve Hint Card -->
-        <div class="glass-panel rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Spin / Curve Hint</span>
-            <span id="outRollEst" class="text-xs text-amber-300 num-tabular">คาดการณ์ Roll: ~18 yd</span>
-          </div>
-          <p id="outSpinHint" class="text-sm text-emerald-50 leading-relaxed">
-            ตีตรงตามแนวเล็ง ไม่ต้องชดเชยโค้งเพิ่มเติม
-          </p>
-        </div>
-
-        <!-- Shot History Log -->
-        <div class="glass-panel rounded-3xl p-5">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-bold text-white">ประวัติการคำนวณ (Shot Log)</h3>
-            <button id="btnClearLog" type="button" class="text-xs text-rose-300 hover:text-rose-200">ล้างประวัติ</button>
-          </div>
-          <div id="shotLogList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-            <p class="text-xs text-slate-400 py-4 text-center">ยังไม่มีประวัติช็อต กด "บันทึกช็อตลงประวัติ" เพื่อเก็บข้อมูล</p>
-          </div>
-        </div>
+      <div class="rounded-2xl border border-sky-400/30 bg-[#13221c] p-3">
+        <div class="text-[10px] font-semibold text-sky-300">มุมเล็ง</div>
+        <div id="outAim" class="mt-1 text-xl font-extrabold text-white num-tabular">0.57°</div>
+        <div id="outAimSide" class="text-[10px] text-amber-300">ขวา</div>
       </div>
     </section>
 
-    <!-- TAB 2: QUICK UNIT & CONVERSION TABS -->
-    <section id="tab-convert" class="tab-panel hidden space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- 1. Yards <-> Meters -->
-        <div class="glass-panel rounded-3xl p-6 space-y-4">
-          <h3 class="text-base font-bold text-amber-300">1. แปลงระยะ Yards ↔ Meters (yd ↔ m)</h3>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="convYd" class="block text-xs text-emerald-200/80 mb-1">Yards (yd)</label>
-              <input id="convYd" type="number" step="0.01" value="250" class="w-full rounded-xl bg-arcade-bg border border-emerald-500/30 px-3 py-2 text-base font-bold text-white num-tabular" />
-            </div>
-            <div>
-              <label for="convM" class="block text-xs text-emerald-200/80 mb-1">Meters (m)</label>
-              <input id="convM" type="number" step="0.01" value="228.6" class="w-full rounded-xl bg-arcade-bg border border-emerald-500/30 px-3 py-2 text-base font-bold text-emerald-300 num-tabular" />
-            </div>
-          </div>
-          <p class="text-xs text-slate-400">สูตรมาตรฐาน: 1 yd = 0.9144 m | 1 m = 1.09361 yd</p>
-        </div>
+    <!-- ช่องกรอกหลัก -->
+    <section class="rounded-2xl border border-emerald-500/20 bg-[#0e1915] p-3.5 space-y-3">
+      <div class="grid grid-cols-2 gap-2.5">
+        <label class="block">
+          <span class="text-[11px] text-emerald-200">ระยะธง (y)</span>
+          <input id="inDistance" type="number" step="0.01" class="mt-1 w-full rounded-xl border border-emerald-500/30 bg-[#070d0b] px-3 py-2 text-base font-bold text-white num-tabular" />
+        </label>
+        <label class="block">
+          <span class="text-[11px] text-emerald-200">ธงสูง/ต่ำ (m)</span>
+          <input id="inHeight" type="number" step="0.01" class="mt-1 w-full rounded-xl border border-emerald-500/30 bg-[#070d0b] px-3 py-2 text-base font-bold text-white num-tabular" />
+        </label>
+        <label class="block">
+          <span class="text-[11px] text-emerald-200">แรงลม (m)</span>
+          <input id="inWind" type="number" step="0.1" min="0" class="mt-1 w-full rounded-xl border border-emerald-500/30 bg-[#070d0b] px-3 py-2 text-base font-bold text-white num-tabular" />
+        </label>
+        <label class="block">
+          <span class="text-[11px] text-amber-300">หลอดเต็ม (y)</span>
+          <input id="inMaxClub" type="number" step="1" min="1" class="mt-1 w-full rounded-xl border border-amber-400/40 bg-[#070d0b] px-3 py-2 text-base font-bold text-amber-300 num-tabular" />
+        </label>
+      </div>
 
-        <!-- 2. Elevation Slope % & Angle -->
-        <div class="glass-panel rounded-3xl p-6 space-y-4">
-          <h3 class="text-base font-bold text-amber-300">2. แปลงความชัน Slope % & มุมองศา</h3>
-          <div class="grid grid-cols-3 gap-3">
-            <div>
-              <label for="convRise" class="block text-xs text-emerald-200/80 mb-1">ต่างระดับ (m)</label>
-              <input id="convRise" type="number" step="0.1" value="12" class="w-full rounded-xl bg-arcade-bg border border-emerald-500/30 px-3 py-2 text-sm font-bold text-white num-tabular" />
-            </div>
-            <div>
-              <label for="convRun" class="block text-xs text-emerald-200/80 mb-1">ระยะราบ (m)</label>
-              <input id="convRun" type="number" step="1" min="1" value="200" class="w-full rounded-xl bg-arcade-bg border border-emerald-500/30 px-3 py-2 text-sm font-bold text-white num-tabular" />
-            </div>
-            <div>
-              <label class="block text-xs text-emerald-200/80 mb-1">ผลลัพธ์</label>
-              <div class="rounded-xl bg-arcade-bg border border-emerald-500/20 px-3 py-2 text-sm font-bold text-emerald-300 num-tabular">
-                <span id="convSlopePct">6.0%</span> (<span id="convSlopeDeg">3.4°</span>)
-              </div>
-            </div>
-          </div>
-          <p class="text-xs text-slate-400">ใช้ประเมินความชันของกรีนหรือแฟร์เวย์ก่อนช็อตเข้าธง</p>
-        </div>
-
-        <!-- 3. Wind Effect / H-Factor -->
-        <div class="glass-panel rounded-3xl p-6 space-y-4">
-          <h3 class="text-base font-bold text-amber-300">3. แปลงแรงลม & H-Factor</h3>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label for="convWindSpeed" class="block text-xs text-emerald-200/80 mb-1">ความเร็วลม (m/s)</label>
-              <input id="convWindSpeed" type="number" step="0.1" value="6" class="w-full rounded-xl bg-arcade-bg border border-emerald-500/30 px-3 py-2 text-sm font-bold text-white num-tabular" />
-            </div>
-            <div>
-              <label for="convWindAngle" class="block text-xs text-emerald-200/80 mb-1">มุมลม (0–360°)</label>
-              <input id="convWindAngle" type="number" step="1" value="60" class="w-full rounded-xl bg-arcade-bg border border-emerald-500/30 px-3 py-2 text-sm font-bold text-amber-300 num-tabular" />
-            </div>
-          </div>
-          <div class="grid grid-cols-3 gap-2 text-center">
-            <div class="rounded-xl bg-arcade-bg p-2.5 border border-emerald-500/20">
-              <div class="text-[11px] text-slate-400">ส่ง/ต้าน (Head/Tail)</div>
-              <div id="convHeadTail" class="text-sm font-bold text-emerald-300 num-tabular">+3.0 m/s</div>
-            </div>
-            <div class="rounded-xl bg-arcade-bg p-2.5 border border-emerald-500/20">
-              <div class="text-[11px] text-slate-400">ขวาง (Cross)</div>
-              <div id="convCross" class="text-sm font-bold text-amber-300 num-tabular">5.2 m/s</div>
-            </div>
-            <div class="rounded-xl bg-arcade-bg p-2.5 border border-emerald-500/20">
-              <div class="text-[11px] text-slate-400">H-Factor Est.</div>
-              <div id="convHFactor" class="text-sm font-bold text-white num-tabular">2.10</div>
-            </div>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] text-emerald-200">มุมลม (0°–90°)</span>
+          <div class="inline-flex rounded-xl border border-emerald-500/30 bg-[#070d0b] p-0.5">
+            <button id="btnLeft" type="button" class="rounded-lg px-3 py-1 text-xs font-bold">ลมซ้าย</button>
+            <button id="btnRight" type="button" class="rounded-lg px-3 py-1 text-xs font-bold">ลมขวา</button>
           </div>
         </div>
-
-        <!-- 4. Pangya Power % <-> Target Yardage -->
-        <div class="glass-panel rounded-3xl p-6 space-y-4">
-          <h3 class="text-base font-bold text-amber-300">4. Pangya Power % ↔ Target Yardage</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label for="convClubMax" class="block text-xs text-emerald-200/80 mb-1">Max ไม้ (yd)</label>
-              <input id="convClubMax" type="number" step="1" value="280" class="w-full rounded-xl bg-arcade-bg border border-emerald-500/30 px-3 py-2 text-sm font-bold text-white num-tabular" />
-            </div>
-            <div>
-              <label for="convPowerPct" class="block text-xs text-emerald-200/80 mb-1">Power (%)</label>
-              <input id="convPowerPct" type="number" step="0.5" value="85" class="w-full rounded-xl bg-arcade-bg border border-emerald-500/30 px-3 py-2 text-sm font-bold text-amber-300 num-tabular" />
-            </div>
-            <div>
-              <label for="convTargetYd" class="block text-xs text-emerald-200/80 mb-1">Target (yd)</label>
-              <input id="convTargetYd" type="number" step="0.5" value="238" class="w-full rounded-xl bg-arcade-bg border border-emerald-500/30 px-3 py-2 text-sm font-bold text-emerald-300 num-tabular" />
-            </div>
-          </div>
-          <p class="text-xs text-slate-400">คำนวณแบบสองทาง: แก้ Power % หรือ Target yd ได้ทันที</p>
+        <div class="flex items-center gap-2.5">
+          <input id="inAngle" type="number" step="0.01" min="0" max="90" class="w-24 rounded-xl border border-emerald-500/30 bg-[#070d0b] px-2.5 py-2 text-sm font-bold text-amber-300 num-tabular" />
+          <input id="inAngleRange" type="range" step="0.1" min="0" max="90" class="flex-1 accent-amber-400" />
         </div>
       </div>
+
+      <button id="btnCopy" type="button" class="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-bold text-slate-950">
+        คัดลอกสรุปช็อต
+      </button>
     </section>
 
-    <!-- TAB 3: EDITABLE CLUB TABLE -->
-    <section id="tab-clubs" class="tab-panel hidden">
-      <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-bold text-white">ตารางระยะไม้กอล์ฟ (Editable Club Table)</h2>
-            <p class="text-xs text-emerald-200/70">แก้ไขระยะสูงสุด (yd) ของแต่ละไม้ให้ตรงกับเซ็ต XLab ของคุณ ระบบจะบันทึกอัตโนมัติ</p>
-          </div>
-          <button id="btnRestoreClubs" type="button" class="rounded-xl border border-amber-400/40 bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition">
-            คืนค่าระยะเริ่มต้น
-          </button>
-        </div>
-        <div id="clubTableGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"></div>
+    <!-- Calibration แบบพับเก็บได้ -->
+    <details class="rounded-2xl border border-emerald-500/20 bg-[#0e1915] p-3.5">
+      <summary class="cursor-pointer text-xs font-bold text-amber-300">ปรับเทียบสัมประสิทธิ์ (Calibration)</summary>
+      <div class="mt-3 grid grid-cols-3 gap-2 text-xs">
+        <label>Dist<input id="cDist" type="number" step="0.01" class="mt-1 w-full rounded-lg border border-emerald-500/30 bg-[#070d0b] px-2 py-1.5 text-white num-tabular" /></label>
+        <label>Offset<input id="cOffset" type="number" step="0.1" class="mt-1 w-full rounded-lg border border-emerald-500/30 bg-[#070d0b] px-2 py-1.5 text-white num-tabular" /></label>
+        <label>Lift<input id="cLift" type="number" step="0.01" class="mt-1 w-full rounded-lg border border-emerald-500/30 bg-[#070d0b] px-2 py-1.5 text-white num-tabular" /></label>
+        <label>Aim<input id="cAim" type="number" step="0.01" class="mt-1 w-full rounded-lg border border-emerald-500/30 bg-[#070d0b] px-2 py-1.5 text-white num-tabular" /></label>
+        <label>Height<input id="cHeight" type="number" step="0.001" class="mt-1 w-full rounded-lg border border-emerald-500/30 bg-[#070d0b] px-2 py-1.5 text-white num-tabular" /></label>
+        <button id="btnResetCal" type="button" class="self-end rounded-lg border border-amber-400/40 bg-amber-500/15 py-1.5 font-semibold text-amber-200">คืนค่า</button>
       </div>
-    </section>
-
-    <!-- TAB 4: CALIBRATION & PROFILES -->
-    <section id="tab-calibration" class="tab-panel hidden">
-      <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-6 max-w-3xl">
-        <div>
-          <h2 class="text-lg font-bold text-white">ปรับเทียบค่าตัวคูณ XLab (Calibration)</h2>
-          <p class="text-xs text-emerald-200/70">ปรับแต่งตามฟิสิกส์ของเซิร์ฟเวอร์/ม็อด Pangya XLab, ค่าสกิล หรืออุปกรณ์ที่สวมใส่</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="rounded-2xl bg-arcade-bg border border-emerald-500/25 p-4">
-            <label for="calK" class="block text-xs font-semibold text-emerald-300 mb-1">K Factor (Aim Offset)</label>
-            <input id="calK" type="number" step="0.01" min="0.1" max="3" value="1.00" class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-3 py-2 text-lg font-bold text-white num-tabular" />
-            <p class="mt-1.5 text-[11px] text-slate-400">คูณระยะเล็งซ้าย/ขวาตามแรงลม</p>
-          </div>
-
-          <div class="rounded-2xl bg-arcade-bg border border-emerald-500/25 p-4">
-            <label for="calSlope" class="block text-xs font-semibold text-amber-300 mb-1">Slope Multiplier</label>
-            <input id="calSlope" type="number" step="0.01" min="0.1" max="3" value="1.00" class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-3 py-2 text-lg font-bold text-white num-tabular" />
-            <p class="mt-1.5 text-[11px] text-slate-400">คูณผลชดเชยความสูงต่างระดับ</p>
-          </div>
-
-          <div class="rounded-2xl bg-arcade-bg border border-emerald-500/25 p-4">
-            <label for="calWind" class="block text-xs font-semibold text-sky-300 mb-1">Wind Multiplier</label>
-            <input id="calWind" type="number" step="0.01" min="0.1" max="3" value="1.00" class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-3 py-2 text-lg font-bold text-white num-tabular" />
-            <p class="mt-1.5 text-[11px] text-slate-400">คูณผลลมส่ง/ลมต้านต่อระยะ</p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-3">
-          <button id="btnSaveCalibration" type="button" class="rounded-2xl bg-emerald-500 px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-emerald-400 transition">
-            บันทึกการปรับเทียบ
-          </button>
-          <button id="btnResetCalibration" type="button" class="rounded-2xl border border-slate-600 bg-slate-900 px-5 py-2.5 text-sm text-slate-200 hover:border-amber-400/50 transition">
-            รีเซ็ตเป็น 1.00
-          </button>
-        </div>
-      </div>
-    </section>
+    </details>
   </main>
 
   <script>
-    (function () {
-      'use strict';
-
-      const STORAGE_KEY = 'pangya_xlab_calc_v1';
-
-      const DEFAULT_CLUBS = [
-        { id: '1W', name: '1W (Driver)', maxYd: 280 },
-        { id: '2W', name: '2W (Brassie)', maxYd: 255 },
-        { id: '3W', name: '3W (Spoon)', maxYd: 235 },
-        { id: '1I', name: '1I', maxYd: 220 },
-        { id: '2I', name: '2I', maxYd: 205 },
-        { id: '3I', name: '3I', maxYd: 192 },
-        { id: '4I', name: '4I', maxYd: 180 },
-        { id: '5I', name: '5I', maxYd: 168 },
-        { id: '6I', name: '6I', maxYd: 156 },
-        { id: '7I', name: '7I', maxYd: 145 },
-        { id: '8I', name: '8I', maxYd: 133 },
-        { id: '9I', name: '9I', maxYd: 121 },
-        { id: 'PW', name: 'PW (Pitching)', maxYd: 108 },
-        { id: 'SW', name: 'SW (Sand)', maxYd: 90 },
-        { id: 'LW', name: 'LW (Lob)', maxYd: 74 },
-      ];
-
-      const LIE_FACTORS = {
-        fairway: { mult: 1.0, label: 'ไม่สูญเสียพลัง (100%)' },
-        rough: { mult: 0.88, label: 'ลดระยะประมาณ 12% (88%)' },
-        bunker: { mult: 0.82, label: 'ลดระยะประมาณ 18% (82%)' },
-        slope: { mult: 0.94, label: 'ลดระยะประมาณ 6% (94%)' },
-      };
-
+    (() => {
+      const KEY = 'pangya_xlab_clean_v1';
+      const DEFAULT_COEFFS = { dist: 0.82, offset: 76.6, lift: 0.75, aim: 0.33, height: 0.009 };
       const DEFAULT_STATE = {
-        activeProfile: 'default',
-        profiles: {
-          default: {
-            clubs: DEFAULT_CLUBS.map((c) => ({ ...c })),
-            cal: { k: 1.0, slope: 1.0, wind: 1.0 },
-          },
-          xlab_custom: {
-            clubs: DEFAULT_CLUBS.map((c) => ({ ...c, maxYd: Math.round(c.maxYd * 1.06) })),
-            cal: { k: 1.08, slope: 1.05, wind: 0.95 },
-          },
-        },
-        shot: {
-          clubId: '1W',
-          lie: 'fairway',
-          distance: 240,
-          elevation: 0,
-          windSpeed: 4.0,
-          windAngle: 45,
-          breakPct: 0,
-          spin: 0,
-          curveMode: 'straight',
-        },
-        logs: [],
-      };
-
-      let state = loadState();
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(DEFAULT_STATE);
-  <title>Pangya XLab Calculator — สูตร 4 ตัวเลข & มุมลม</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Noto Sans Thai', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            arcade: {
-              bg: '#070d0b',
-              surface: '#0e1915',
-              card: '#13221c',
-              border: '#1f382e',
-              emerald: '#10b981',
-              emeraldBright: '#34d399',
-              gold: '#eab308',
-              goldLight: '#fde047',
-            }
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    /* Custom Golf-Arcade Styling */
-    body {
-      background-color: #070d0b;
-      color: #ecfdf5;
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.16), transparent 42%),
-        radial-gradient(circle at 85% 15%, rgba(234, 179, 8, 0.1), transparent 38%),
-        linear-gradient(180deg, #070d0b 0%, #09120f 100%);
-      min-height: 100vh;
-    }
-    .glass-panel {
-      background: linear-gradient(180deg, rgba(19, 34, 28, 0.94) 0%, rgba(11, 21, 17, 0.97) 100%);
-      border: 1px solid rgba(52, 211, 153, 0.2);
-      box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    }
-    .gold-glow {
-      box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.42), 0 12px 30px -8px rgba(234, 179, 8, 0.25);
-    }
-    .num-tabular {
-      font-variant-numeric: tabular-nums;
-    }
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0a1410; }
-    ::-webkit-scrollbar-thumb { background: #224236; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #10b981; }
-  </style>
-</head>
-<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
-    <div class="flex items-center gap-2.5 rounded-2xl bg-emerald-950/95 border border-emerald-400/50 px-4 py-3 text-sm text-emerald-100 shadow-2xl backdrop-blur-md">
-      <span class="h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-      <span id="toastText">คัดลอกเรียบร้อยแล้ว</span>
-    </div>
-  </div>
-
-  <!-- Header -->
-  <header class="sticky top-0 z-30 border-b border-emerald-500/15 bg-[#070d0b]/85 backdrop-blur-xl">
-    <div class="mx-auto max-w-6xl px-4 py-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-800 text-amber-300 shadow-lg border border-amber-400/35">
-          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M5 21V4" stroke-linecap="round" />
-            <path d="M5 4l12 4-12 5V4z" fill="currentColor" fill-opacity="0.25" stroke-linejoin="round" />
-            <ellipse cx="12" cy="20" rx="7" ry="1.8" stroke-opacity="0.5" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Pangya XLab Beam Calc</h1>
-            <span class="rounded-full bg-amber-500/15 border border-amber-400/40 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">4-STEP FORMULA</span>
-          </div>
-          <p class="text-xs text-emerald-200/70">ใส่แค่ ระยะ • ธงสูง/ต่ำ • แรงลม • องศา (0–90°) + หลอดเต็ม</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button id="btnToggleCal" type="button" aria-expanded="false" class="rounded-xl border border-amber-400/40 bg-amber-500/10 px-3.5 py-2 text-xs sm:text-sm font-semibold text-amber-200 hover:bg-amber-500/20 transition">
-          ปรับเทียบ XLab (Calibration)
-        </button>
-        <button id="btnResetInputs" type="button" class="rounded-xl border border-slate-700 bg-slate-900/80 px-3.5 py-2 text-xs sm:text-sm text-slate-300 hover:border-emerald-400/50 hover:text-white transition">
-          รีเซ็ต
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 space-y-6">
-    <!-- Top Prominent Output Cards -->
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      <!-- 1. แรงตี (y) -->
-      <div class="glass-panel gold-glow rounded-3xl p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-amber-300">แรงตี (Target Power)</span>
-          <span class="rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200">หลอดที่ต้องตี</span>
-        </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <span id="outPowerY" class="text-4xl sm:text-5xl font-extrabold text-white num-tabular">259.8</span>
-          <span class="text-lg font-bold text-amber-300">y</span>
-        </div>
-        <p id="outPowerStatus" class="mt-2 text-xs text-emerald-300/85 num-tabular">เทียบกับหลอดเต็ม 264 y</p>
-      </div>
-
-      <!-- 2. สัดส่วนหลอด (% & ratio) -->
-      <div class="glass-panel rounded-3xl p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">สัดส่วนหลอด (Ratio)</span>
-          <span id="outRatioBadge" class="rounded-full bg-emerald-500/20 border border-emerald-400/35 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300 num-tabular">0.984</span>
-        </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <span id="outRatioPct" class="text-4xl sm:text-5xl font-extrabold text-emerald-300 num-tabular">98.4</span>
-          <span class="text-lg font-bold text-emerald-200">%</span>
-        </div>
-        <div class="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-900 border border-emerald-500/20">
-          <div id="outRatioBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-150" style="width: 98.4%;"></div>
-        </div>
-      </div>
-
-      <!-- 3. มุมเล็ง (° ซ้าย/ขวา) -->
-      <div class="glass-panel rounded-3xl p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-sky-300">มุมเล็ง (Aim Offset)</span>
-          <span id="outAimDirBadge" class="rounded-full bg-sky-500/15 border border-sky-400/35 px-2.5 py-0.5 text-[11px] font-bold text-sky-200">เล็งขวา</span>
-        </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <span id="outAimDeg" class="text-4xl sm:text-5xl font-extrabold text-white num-tabular">0.57°</span>
-          <span id="outAimSide" class="text-lg font-bold text-amber-300">ขวา</span>
-        </div>
-        <p id="outAimRule" class="mt-2 text-xs text-slate-300">ลมซ้าย → เล็งขวา / ลมขวา → เล็งซ้าย</p>
-      </div>
-    </section>
-
-    <!-- Main Grid: 4 Inputs + Breakdown -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- Inputs Panel -->
-      <div class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-500/15 pb-3">
-          <h2 class="text-base sm:text-lg font-bold text-white">จดเลข 4 ตัว + มุมลม</h2>
-          <div class="flex items-center gap-2">
-            <label for="maxClubInput" class="text-xs font-semibold text-amber-300">หลอดเต็ม (y):</label>
-            <input id="maxClubInput" type="number" min="50" max="500" step="1" value="264"
-              class="w-24 rounded-xl bg-arcade-bg border border-amber-400/50 px-3 py-1.5 text-sm font-extrabold text-amber-300 text-center num-tabular focus:outline-none focus:border-amber-300" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- 1. Distance -->
-          <div class="rounded-2xl bg-arcade-bg/85 border border-emerald-500/20 p-4">
-            <label for="inDistance" class="block text-xs font-semibold text-emerald-200 mb-1.5">1. ระยะธง (y)</label>
-            <input id="inDistance" type="number" step="0.01" value="227.73"
-              class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-3.5 py-2.5 text-xl font-bold text-white num-tabular focus:border-amber-400 focus:outline-none" />
-          </div>
-
-          <!-- 2. Flag Height -->
-          <div class="rounded-2xl bg-arcade-bg/85 border border-emerald-500/20 p-4">
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="inHeight" class="text-xs font-semibold text-emerald-200">2. ธงสูง / ต่ำ (m)</label>
-              <span class="text-[11px] text-slate-400">ติดลบได้</span>
-            </div>
-            <input id="inHeight" type="number" step="0.01" value="-3.65"
-              class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-3.5 py-2.5 text-xl font-bold text-white num-tabular focus:border-amber-400 focus:outline-none" />
-          </div>
-
-          <!-- 3. Wind Speed -->
-          <div class="rounded-2xl bg-arcade-bg/85 border border-emerald-500/20 p-4">
-            <label for="inWind" class="block text-xs font-semibold text-emerald-200 mb-1.5">3. แรงลม (m)</label>
-            <input id="inWind" type="number" min="0" step="0.1" value="2"
-              class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-3.5 py-2.5 text-xl font-bold text-white num-tabular focus:border-amber-400 focus:outline-none" />
-          </div>
-
-          <!-- 4. Wind Angle + Left/Right Toggle -->
-          <div class="rounded-2xl bg-arcade-bg/85 border border-emerald-500/20 p-4 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <label for="inAngle" class="text-xs font-semibold text-emerald-200">4. มุมลม (0°–90°)</label>
-              <div class="inline-flex rounded-xl bg-arcade-card p-0.5 border border-emerald-500/25">
-                <button id="btnWindLeft" type="button" data-wind-dir="left"
-                  class="wind-dir-btn rounded-lg px-2.5 py-1 text-xs font-bold bg-emerald-500 text-slate-950 transition">
-                  ลมซ้าย
-                </button>
-                <button id="btnWindRight" type="button" data-wind-dir="right"
-                  class="wind-dir-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-emerald-200 hover:text-white transition">
-                  ลมขวา
-                </button>
-              </div>
-            </div>
-            <div class="flex items-center gap-3">
-              <input id="inAngle" type="number" min="0" max="90" step="0.01" value="59.04"
-                class="w-28 rounded-xl bg-arcade-card border border-emerald-500/30 px-3 py-2 text-lg font-bold text-amber-300 num-tabular focus:border-amber-400 focus:outline-none" />
-              <input id="inAngleRange" type="range" min="0" max="90" step="0.1" value="59.04"
-                class="flex-1 accent-amber-400 cursor-pointer" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Copy & Quick Actions -->
-        <div class="flex flex-wrap gap-3 pt-1">
-          <button id="btnCopyShot" type="button"
-            class="flex-1 min-w-[180px] rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg hover:from-emerald-400 hover:to-emerald-500 transition">
-            คัดลอกสรุปช็อต (Copy)
-          </button>
-          <button id="btnCopyBreakdown" type="button"
-            class="rounded-2xl border border-amber-400/40 bg-amber-500/15 px-5 py-3 text-sm font-semibold text-amber-200 hover:bg-amber-500/25 transition">
-            คัดลอกวิธีคิดทีละขั้น
-          </button>
-        </div>
-      </div>
-
-      <!-- Step-by-Step Breakdown -->
-      <div class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6 space-y-3">
-        <div class="flex items-center justify-between border-b border-emerald-500/15 pb-3">
-          <h2 class="text-base sm:text-lg font-bold text-white">ลำดับการคำนวณ (Step-by-Step)</h2>
-          <span class="text-[11px] text-emerald-300">DEG</span>
-        </div>
-
-        <dl id="breakdownList" class="space-y-2 text-xs sm:text-sm num-tabular">
-          <div class="flex items-center justify-between rounded-xl bg-arcade-bg/80 px-3.5 py-2 border border-emerald-500/15">
-            <dt class="text-slate-300">1) crossWind (ลมขวาง)</dt>
-            <dd id="stepCross" class="font-bold text-amber-300">1.72 m</dd>
-          </div>
-          <div class="flex items-center justify-between rounded-xl bg-arcade-bg/80 px-3.5 py-2 border border-emerald-500/15">
-            <dt class="text-slate-300">2) tailWind (ลมส่ง)</dt>
-            <dd id="stepTail" class="font-bold text-emerald-300">1.03 m</dd>
-          </div>
-          <div class="flex items-center justify-between rounded-xl bg-arcade-bg/80 px-3.5 py-2 border border-emerald-500/15">
-            <dt class="text-slate-300">3) lift = (tail - height) × cLift</dt>
-            <dd id="stepLift" class="font-bold text-white">3.51</dd>
-          </div>
-          <div class="flex items-center justify-between rounded-xl bg-arcade-bg/80 px-3.5 py-2 border border-emerald-500/15">
-            <dt class="text-slate-300">4) targetPower (แรงตี)</dt>
-            <dd id="stepTarget" class="font-bold text-amber-300">259.8 y</dd>
-          </div>
-          <div class="flex items-center justify-between rounded-xl bg-arcade-bg/80 px-3.5 py-2 border border-emerald-500/15">
-            <dt class="text-slate-300">5) ratio = target / maxClub</dt>
-            <dd id="stepRatio" class="font-bold text-emerald-300">0.984</dd>
-          </div>
-          <div class="flex items-center justify-between rounded-xl bg-arcade-bg/80 px-3.5 py-2 border border-emerald-500/15">
-            <dt class="text-slate-300">6) aimDeg (มุมเล็ง)</dt>
-            <dd id="stepAim" class="font-bold text-sky-300">0.57° ขวา</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-
-    <!-- Collapsible Calibration Panel -->
-    <section id="calibrationPanel" class="hidden glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-500/15 pb-3">
-        <div>
-          <h3 class="text-base font-bold text-amber-300">ปรับเทียบสัมประสิทธิ์ (XLab Calibration)</h3>
-          <p class="text-xs text-slate-300">ปรับค่าคงที่ของสูตรให้ตรงกับฟิสิกส์ของเซิร์ฟเวอร์/ม็อด Pangya XLab (บันทึกอัตโนมัติ)</p>
-        </div>
-        <button id="btnResetCoeffs" type="button" class="rounded-xl border border-amber-400/40 bg-amber-500/15 px-3.5 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition">
-          คืนค่าเริ่มต้น (0.82 / 76.6 / 0.75 / 0.33 / 0.009)
-        </button>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div class="rounded-2xl bg-arcade-bg border border-emerald-500/20 p-3">
-          <label for="coeffDist" class="block text-[11px] font-semibold text-emerald-300 mb-1">Dist Factor</label>
-          <input id="coeffDist" type="number" step="0.01" value="0.82" class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-2.5 py-1.5 text-sm font-bold text-white num-tabular" />
-        </div>
-        <div class="rounded-2xl bg-arcade-bg border border-emerald-500/20 p-3">
-          <label for="coeffOffset" class="block text-[11px] font-semibold text-amber-300 mb-1">Base Offset</label>
-          <input id="coeffOffset" type="number" step="0.1" value="76.6" class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-2.5 py-1.5 text-sm font-bold text-white num-tabular" />
-        </div>
-        <div class="rounded-2xl bg-arcade-bg border border-emerald-500/20 p-3">
-          <label for="coeffLift" class="block text-[11px] font-semibold text-emerald-300 mb-1">Lift Factor</label>
-          <input id="coeffLift" type="number" step="0.01" value="0.75" class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-2.5 py-1.5 text-sm font-bold text-white num-tabular" />
-        </div>
-        <div class="rounded-2xl bg-arcade-bg border border-emerald-500/20 p-3">
-          <label for="coeffAim" class="block text-[11px] font-semibold text-sky-300 mb-1">Aim Factor</label>
-          <input id="coeffAim" type="number" step="0.01" value="0.33" class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-2.5 py-1.5 text-sm font-bold text-white num-tabular" />
-        </div>
-        <div class="rounded-2xl bg-arcade-bg border border-emerald-500/20 p-3">
-          <label for="coeffHeight" class="block text-[11px] font-semibold text-purple-300 mb-1">Height Factor</label>
-          <input id="coeffHeight" type="number" step="0.001" value="0.009" class="w-full rounded-xl bg-arcade-card border border-emerald-500/30 px-2.5 py-1.5 text-sm font-bold text-white num-tabular" />
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    (function () {
-      'use strict';
-
-      const STORAGE_KEY = 'pangya_xlab_4step_v1';
-
-      const DEFAULT_COEFFS = {
-        distFactor: 0.82,
-        baseOffset: 76.6,
-        liftFactor: 0.75,
-        aimFactor: 0.33,
-        heightFactor: 0.009,
-      };
-
-      const DEFAULT_DATA = {
         distance: 227.73,
         height: -3.65,
         wind: 2,
         angle: 59.04,
-        windDir: 'left', // 'left' -> aim right, 'right' -> aim left
+        windDir: 'left',
         maxClub: 264,
         coeffs: { ...DEFAULT_COEFFS },
       };
 
-      let data = loadData();
-
-      function loadData() {
+      let state = (() => {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(DEFAULT_DATA);
-          const parsed = JSON.parse(raw);
-          return {
-            ...structuredClone(DEFAULT_DATA),
-            ...parsed,
-            coeffs: { ...DEFAULT_COEFFS, ...(parsed.coeffs || {}) },
-          };
+          const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+          if (!raw) return { ...DEFAULT_STATE, coeffs: { ...DEFAULT_COEFFS } };
+          return { ...DEFAULT_STATE, ...raw, coeffs: { ...DEFAULT_COEFFS, ...(raw.coeffs || {}) } };
         } catch {
-          return structuredClone(DEFAULT_DATA);
+          return { ...DEFAULT_STATE, coeffs: { ...DEFAULT_COEFFS } };
         }
-      }
+      })();
 
-      function saveData() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch (err) {
-          console.error('Save failed:', err);
-        }
-      }
+      const save = () => {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+      };
 
-      function showToast(msg) {
-        const toast = document.getElementById('toast');
-        document.getElementById('toastText').textContent = msg;
-        toast.classList.remove('opacity-0', 'translate-y-3');
-        toast.classList.add('opacity-100', 'translate-y-0');
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(() => {
-          toast.classList.remove('opacity-100', 'translate-y-0');
-          toast.classList.add('opacity-0', 'translate-y-3');
-        }, 2000);
-      }
+      const compute = () => {
+        const d = Number(state.distance) || 0;
+        const h = Number(state.height) || 0;
+        const w = Math.max(0, Number(state.wind) || 0);
+        const a = Math.max(0, Math.min(90, Number(state.angle) || 0));
+        const maxC = Math.max(1, Number(state.maxClub) || 264);
+        const c = state.coeffs;
 
-      function copyText(text) {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showToast('คัดลอกเรียบร้อยแล้ว');
-        } catch {
-          showToast('ไม่สามารถคัดลอกได้');
-        }
-      }
+        const rad = (a * Math.PI) / 180;
+        const cross = w * Math.sin(rad);
+        const tail = w * Math.cos(rad);
+        const lift = (tail - h) * c.lift;
+        const targetPower = d * c.dist + c.offset - lift;
+        const ratio = targetPower / maxC;
+        const aimDeg = Math.abs(cross * c.aim * ratio * ratio * (Math.abs(h) * c.height + 1));
+        const side = aimDeg < 0.005 ? 'ตรง' : (state.windDir === 'left' ? 'ขวา' : 'ซ้าย');
+        return { d, h, w, a, maxC, ratio, targetPower, aimDeg, side };
+      };
 
-      /**
-       * Exact 4-input + wind angle formula from Pangya XLab video
-       */
-      function computeFormula() {
-        const distance = Number(data.distance) || 0;
-        const height = Number(data.height) || 0;
-        const wind = Math.max(0, Number(data.wind) || 0);
-        const angle = Math.max(0, Math.min(90, Number(data.angle) || 0));
-        const maxClub = Math.max(1, Number(data.maxClub) || 264);
-        const c = data.coeffs;
+      const syncInputs = () => {
+        inDistance.value = state.distance;
+        inHeight.value = state.height;
+        inWind.value = state.wind;
+        inMaxClub.value = state.maxClub;
+        inAngle.value = state.angle;
+        inAngleRange.value = state.angle;
+        cDist.value = state.coeffs.dist;
+        cOffset.value = state.coeffs.offset;
+        cLift.value = state.coeffs.lift;
+        cAim.value = state.coeffs.aim;
+        cHeight.value = state.coeffs.height;
+      };
 
-        const rad = (angle * Math.PI) / 180;
-        const crossWind = wind * Math.sin(rad);
-        const tailWind = wind * Math.cos(rad);
-        const lift = (tailWind - height) * c.liftFactor;
-        const targetPower = distance * c.distFactor + c.baseOffset - lift;
-        const ratio = targetPower / maxClub;
-        const aimDeg = crossWind * c.aimFactor * ratio * ratio * (Math.abs(height) * c.heightFactor + 1);
+      const render = () => {
+        const r = compute();
+        outPowerY.textContent = r.targetPower.toFixed(1);
+        outMaxHint.textContent = `เต็ม ${r.maxC}y`;
+        outPct.textContent = (r.ratio * 100).toFixed(1);
+        outRatio.textContent = r.ratio.toFixed(3);
+        outAim.textContent = `${r.aimDeg.toFixed(2)}°`;
+        outAimSide.textContent = r.side;
 
-        // Opposite direction to wind
-        const aimSide = data.windDir === 'left' ? 'ขวา' : 'ซ้าย';
-
-        return {
-          distance,
-          height,
-          wind,
-          angle,
-          maxClub,
-          crossWind,
-          tailWind,
-          lift,
-          targetPower,
-          ratio,
-          aimDeg,
-          aimSide,
-        };
-      }
-
-      function render() {
-        const r = computeFormula();
-        const pct = r.ratio * 100;
-
-        // Top cards
-        document.getElementById('outPowerY').textContent = r.targetPower.toFixed(1);
-        document.getElementById('outPowerStatus').textContent = `เทียบกับหลอดเต็ม ${r.maxClub} y`;
-
-        document.getElementById('outRatioBadge').textContent = r.ratio.toFixed(3);
-        document.getElementById('outRatioPct').textContent = pct.toFixed(1);
-        document.getElementById('outRatioBar').style.width = `${Math.max(0, Math.min(100, pct))}%`;
-
-        const absAim = Math.abs(r.aimDeg);
-        const aimLabel = absAim < 0.005 ? 'ตรง' : r.aimSide;
-        document.getElementById('outAimDeg').textContent = `${absAim.toFixed(2)}°`;
-        document.getElementById('outAimSide').textContent = aimLabel;
-        document.getElementById('outAimDirBadge').textContent = `เล็ง${aimLabel}`;
-
-        // Wind direction toggle styles
-        const isLeft = data.windDir === 'left';
-        const btnLeft = document.getElementById('btnWindLeft');
-        const btnRight = document.getElementById('btnWindRight');
+        const isLeft = state.windDir === 'left';
         btnLeft.className = isLeft
-          ? 'wind-dir-btn rounded-lg px-2.5 py-1 text-xs font-bold bg-emerald-500 text-slate-950 transition'
-          : 'wind-dir-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-emerald-200 hover:text-white transition';
+          ? 'rounded-lg px-3 py-1 text-xs font-bold bg-emerald-500 text-slate-950'
+          : 'rounded-lg px-3 py-1 text-xs font-bold text-emerald-200';
         btnRight.className = !isLeft
-          ? 'wind-dir-btn rounded-lg px-2.5 py-1 text-xs font-bold bg-emerald-500 text-slate-950 transition'
-          : 'wind-dir-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-emerald-200 hover:text-white transition';
+          ? 'rounded-lg px-3 py-1 text-xs font-bold bg-emerald-500 text-slate-950'
+          : 'rounded-lg px-3 py-1 text-xs font-bold text-emerald-200';
+      };
 
-        // Breakdown
-        document.getElementById('stepCross').textContent = `${r.crossWind.toFixed(2)} m`;
-        document.getElementById('stepTail').textContent = `${r.tailWind.toFixed(2)} m`;
-        document.getElementById('stepLift').textContent = r.lift.toFixed(2);
-        document.getElementById('stepTarget').textContent = `${r.targetPower.toFixed(1)} y`;
-        document.getElementById('stepRatio').textContent = r.ratio.toFixed(3);
-        document.getElementById('stepAim').textContent = `${absAim.toFixed(2)}° ${aimLabel}`;
-      }
-
-      function hydrateInputs() {
-        document.getElementById('inDistance').value = data.distance;
-        document.getElementById('inHeight').value = data.height;
-        document.getElementById('inWind').value = data.wind;
-        document.getElementById('inAngle').value = data.angle;
-        document.getElementById('inAngleRange').value = data.angle;
-        document.getElementById('maxClubInput').value = data.maxClub;
-
-        document.getElementById('coeffDist').value = data.coeffs.distFactor;
-        document.getElementById('coeffOffset').value = data.coeffs.baseOffset;
-        document.getElementById('coeffLift').value = data.coeffs.liftFactor;
-        document.getElementById('coeffAim').value = data.coeffs.aimFactor;
-        document.getElementById('coeffHeight').value = data.coeffs.heightFactor;
-      }
-
-      // Bind inputs
-      document.getElementById('inDistance').addEventListener('input', (e) => {
-        data.distance = Number(e.target.value) || 0;
-        saveData();
-        render();
+      const bindNum = (el, fn) => el.addEventListener('input', () => { fn(Number(el.value)); save(); render(); });
+      bindNum(inDistance, v => state.distance = Number.isFinite(v) ? v : 0);
+      bindNum(inHeight, v => state.height = Number.isFinite(v) ? v : 0);
+      bindNum(inWind, v => state.wind = Number.isFinite(v) ? Math.max(0, v) : 0);
+      bindNum(inMaxClub, v => state.maxClub = Number.isFinite(v) ? Math.max(1, v) : 264);
+      inAngle.addEventListener('input', () => {
+        state.angle = Math.max(0, Math.min(90, Number(inAngle.value) || 0));
+        inAngleRange.value = state.angle;
+        save(); render();
       });
-      document.getElementById('inHeight').addEventListener('input', (e) => {
-        data.height = Number(e.target.value) || 0;
-        saveData();
-        render();
-      });
-      document.getElementById('inWind').addEventListener('input', (e) => {
-        data.wind = Math.max(0, Number(e.target.value) || 0);
-        saveData();
-        render();
-      });
-      document.getElementById('inAngle').addEventListener('input', (e) => {
-        const v = Math.max(0, Math.min(90, Number(e.target.value) || 0));
-        data.angle = v;
-        document.getElementById('inAngleRange').value = v;
-        saveData();
-        render();
-      });
-      document.getElementById('inAngleRange').addEventListener('input', (e) => {
-        const v = Number(e.target.value) || 0;
-        data.angle = v;
-        document.getElementById('inAngle').value = v;
-        saveData();
-        render();
-      });
-      document.getElementById('maxClubInput').addEventListener('input', (e) => {
-        data.maxClub = Math.max(1, Number(e.target.value) || 264);
-        saveData();
-        render();
+      inAngleRange.addEventListener('input', () => {
+        state.angle = Number(inAngleRange.value) || 0;
+        inAngle.value = state.angle;
+        save(); render();
       });
 
-      document.querySelectorAll('.wind-dir-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          data.windDir = btn.dataset.windDir;
-          saveData();
-          render();
-        });
+      btnLeft.addEventListener('click', () => { state.windDir = 'left'; save(); render(); });
+      btnRight.addEventListener('click', () => { state.windDir = 'right'; save(); render(); });
+
+      bindNum(cDist, v => state.coeffs.dist = Number.isFinite(v) ? v : 0);
+      bindNum(cOffset, v => state.coeffs.offset = Number.isFinite(v) ? v : 0);
+      bindNum(cLift, v => state.coeffs.lift = Number.isFinite(v) ? v : 0);
+      bindNum(cAim, v => state.coeffs.aim = Number.isFinite(v) ? v : 0);
+      bindNum(cHeight, v => state.coeffs.height = Number.isFinite(v) ? v : 0);
+
+      btnResetCal.addEventListener('click', () => {
+        state.coeffs = { ...DEFAULT_COEFFS };
+        save(); syncInputs(); render();
       });
 
-      // Calibration toggle & coeffs
-      const calPanel = document.getElementById('calibrationPanel');
-      const btnToggleCal = document.getElementById('btnToggleCal');
-      btnToggleCal.addEventListener('click', () => {
-        const isHidden = calPanel.classList.toggle('hidden');
-        btnToggleCal.setAttribute('aria-expanded', String(!isHidden));
+      btnReset.addEventListener('click', () => {
+        state = { ...DEFAULT_STATE, maxClub: state.maxClub, coeffs: { ...state.coeffs } };
+        save(); syncInputs(); render();
       });
 
-      function bindCoeff(id, key) {
-        document.getElementById(id).addEventListener('input', (e) => {
-          data.coeffs[key] = Number(e.target.value) || 0;
-          saveData();
-          render();
-        });
-      }
-      bindCoeff('coeffDist', 'distFactor');
-      bindCoeff('coeffOffset', 'baseOffset');
-      bindCoeff('coeffLift', 'liftFactor');
-      bindCoeff('coeffAim', 'aimFactor');
-      bindCoeff('coeffHeight', 'heightFactor');
-
-      document.getElementById('btnResetCoeffs').addEventListener('click', () => {
-        data.coeffs = { ...DEFAULT_COEFFS };
-        saveData();
-        hydrateInputs();
-        render();
-        showToast('คืนค่าสัมประสิทธิ์เริ่มต้นแล้ว');
+      btnCopy.addEventListener('click', async () => {
+        const r = compute();
+        const text = `[XLab] ${r.d}y | ธง ${r.h}m | ลม ${r.w}m ${r.a}° (${state.windDir === 'left' ? 'ซ้าย' : 'ขวา'}) -> ${r.targetPower.toFixed(1)}y (${r.ratio.toFixed(3)}) | เล็ง ${r.aimDeg.toFixed(2)}° ${r.side}`;
+        try { await navigator.clipboard.writeText(text); } catch {}
+        btnCopy.textContent = 'คัดลอกแล้ว!';
+        setTimeout(() => { btnCopy.textContent = 'คัดลอกสรุปช็อต'; }, 1400);
       });
 
-      document.getElementById('btnResetInputs').addEventListener('click', () => {
-        const keepMax = data.maxClub;
-        const keepCoeffs = { ...data.coeffs };
-        data = { ...structuredClone(DEFAULT_DATA), maxClub: keepMax, coeffs: keepCoeffs };
-        saveData();
-        hydrateInputs();
-        render();
-        showToast('รีเซ็ตค่าช็อตแล้ว');
-      });
-
-      // Copy actions
-      document.getElementById('btnCopyShot').addEventListener('click', () => {
-        const r = computeFormula();
-        const absAim = Math.abs(r.aimDeg);
-        const side = absAim < 0.005 ? 'ตรง' : r.aimSide;
-        const text = `[XLab] ระยะ ${r.distance}y | ธง ${r.height}m | ลม ${r.wind}m ${r.angle}° (${data.windDir === 'left' ? 'ซ้าย' : 'ขวา'}) -> แรงตี ${r.targetPower.toFixed(1)}y (${r.ratio.toFixed(3)}) | เล็ง ${absAim.toFixed(2)}° ${side}`;
-        copyText(text);
-      });
-
-      document.getElementById('btnCopyBreakdown').addEventListener('click', () => {
-        const r = computeFormula();
-        const absAim = Math.abs(r.aimDeg);
-        const side = absAim < 0.005 ? 'ตรง' : r.aimSide;
-        const lines = [
-          `1) crossWind = ${r.crossWind.toFixed(2)} m`,
-          `2) tailWind = ${r.tailWind.toFixed(2)} m`,
-          `3) lift = ${r.lift.toFixed(2)}`,
-          `4) targetPower = ${r.targetPower.toFixed(1)} y`,
-          `5) ratio = ${r.ratio.toFixed(3)} (หลอดเต็ม ${r.maxClub} y)`,
-          `6) aimDeg = ${absAim.toFixed(2)}° ${side}`,
-        ].join('\n');
-        copyText(lines);
-      });
-
-      hydrateInputs();
+      syncInputs();
       render();
     })();
   </script>
