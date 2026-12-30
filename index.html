@@ -16,6 +16,15 @@
       padding-bottom: env(safe-area-inset-bottom);
     }
     .num-tabular { font-variant-numeric: tabular-nums; }
+    .wind-ring {
+      background: conic-gradient(
+        from 0deg,
+        rgba(52, 211, 153, 0.35) 0deg 89deg,
+        rgba(251, 191, 36, 0.35) 90deg 179deg,
+        rgba(248, 113, 113, 0.35) 180deg 269deg,
+        rgba(56, 189, 248, 0.35) 270deg 360deg
+      );
+    }
   </style>
 </head>
 <body class="antialiased">
@@ -23,7 +32,7 @@
     <header class="flex items-center justify-between gap-2 rounded-2xl border border-emerald-500/25 bg-[#0e1915] px-3.5 py-2.5">
       <div>
         <h1 class="text-base font-bold text-white">Pangya XLab Beam Calc</h1>
-        <p class="text-[11px] text-emerald-300/80">1W ดั้ง • สปิน 0 • ไม่ปัดเลขกลางทาง</p>
+        <p class="text-[11px] text-emerald-300/80">1W ดั้ง • สปิน 0 • วงลม 360° • ไม่ปัดเลขกลางทาง</p>
       </div>
       <button id="btnReset" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 active:scale-95">
         รีเซ็ต
@@ -68,22 +77,54 @@
         </label>
       </div>
 
-      <div class="rounded-2xl border border-emerald-500/20 bg-[#070d0b]/80 p-3 space-y-2">
+      <div class="rounded-2xl border border-emerald-500/20 bg-[#070d0b]/80 p-3 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] text-emerald-200">5. มุมลม (0°–90°)</span>
-          <div class="inline-flex rounded-xl border border-emerald-500/30 bg-[#0e1915] p-0.5">
-            <button id="btnLeft" type="button" class="rounded-lg px-3 py-1 text-xs font-bold">ลมซ้าย</button>
-            <button id="btnRight" type="button" class="rounded-lg px-3 py-1 text-xs font-bold">ลมขวา</button>
+          <div>
+            <div class="text-[11px] font-semibold text-emerald-200">5. วงลม 360° (ลากหรือแตะได้)</div>
+            <div id="windSummary" class="text-[10px] text-amber-300 num-tabular">ลมส่ง • พัดซ้าย</div>
+          </div>
+          <div class="flex items-center gap-1">
+            <input id="inAngle" type="number" step="0.01" min="0" max="360" class="w-20 rounded-xl border border-emerald-500/30 bg-[#0e1915] px-2 py-1.5 text-center text-sm font-bold text-amber-300 num-tabular focus:border-amber-400 focus:outline-none" />
+            <span class="text-xs text-slate-400">°</span>
           </div>
         </div>
-        <div class="flex items-center gap-2.5">
-          <input id="inAngle" type="number" step="0.01" min="0" max="90" class="w-24 rounded-xl border border-emerald-500/30 bg-[#0e1915] px-2.5 py-2 text-sm font-bold text-amber-300 num-tabular focus:border-amber-400 focus:outline-none" />
-          <input id="inAngleRange" type="range" step="0.1" min="0" max="90" class="flex-1 accent-amber-400" />
-        </div>
-        <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] num-tabular">
-          <div class="rounded-lg bg-[#0e1915] py-1.5">ขวาง <span id="vCross" class="font-bold text-amber-300">1.72</span></div>
-          <div class="rounded-lg bg-[#0e1915] py-1.5"><span id="vTailLabel">ส่ง</span> <span id="vTail" class="font-bold text-emerald-300">1.03</span></div>
-          <div class="rounded-lg bg-[#0e1915] py-1.5">lift <span id="vLift" class="font-bold text-white">3.51</span></div>
+
+        <div class="flex items-center gap-3">
+          <div id="windDial" role="slider" tabindex="0" aria-label="วงลม 360 องศา"
+            class="relative h-36 w-36 shrink-0 rounded-full wind-ring p-1.5 cursor-pointer select-none touch-none shadow-lg">
+            <div class="relative h-full w-full rounded-full bg-[#09130f] border border-emerald-400/30 flex items-center justify-center">
+              <span class="absolute top-1 text-[9px] font-bold text-emerald-300">ส่ง 0°</span>
+              <span class="absolute right-1.5 text-[9px] font-bold text-amber-300">ขวา 90°</span>
+              <span class="absolute bottom-1 text-[9px] font-bold text-rose-300">ต้าน 180°</span>
+              <span class="absolute left-1.5 text-[9px] font-bold text-sky-300">ซ้าย 270°</span>
+
+              <div id="windNeedle" class="absolute inset-0 flex items-start justify-center" style="transform: rotate(0deg);">
+                <div class="mt-4 flex flex-col items-center">
+                  <div class="h-0 w-0 border-l-[6px] border-r-[6px] border-b-[13px] border-l-transparent border-r-transparent border-b-amber-400"></div>
+                  <div class="h-10 w-1 rounded-full bg-gradient-to-b from-amber-400 to-emerald-500/20"></div>
+                </div>
+              </div>
+
+              <div class="z-10 flex h-11 w-11 flex-col items-center justify-center rounded-full bg-[#13221c] border border-emerald-400/40">
+                <span id="dialDegText" class="text-[11px] font-extrabold text-white num-tabular">0°</span>
+                <span class="text-[8px] text-emerald-300">WIND</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-1 space-y-2">
+            <div class="grid grid-cols-2 gap-1.5 text-xs">
+              <button type="button" data-angle="0" class="preset-btn rounded-xl border border-emerald-500/30 bg-[#0e1915] py-2 font-bold text-emerald-300 hover:bg-emerald-500/20">ส่ง 0°</button>
+              <button type="button" data-angle="180" class="preset-btn rounded-xl border border-rose-500/30 bg-[#0e1915] py-2 font-bold text-rose-300 hover:bg-rose-500/20">ต้าน 180°</button>
+              <button type="button" data-angle="270" class="preset-btn rounded-xl border border-sky-500/30 bg-[#0e1915] py-2 font-bold text-sky-300 hover:bg-sky-500/20">ซ้าย 270°</button>
+              <button type="button" data-angle="90" class="preset-btn rounded-xl border border-amber-500/30 bg-[#0e1915] py-2 font-bold text-amber-300 hover:bg-amber-500/20">ขวา 90°</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1 text-center text-[10px] num-tabular">
+              <div class="rounded-lg bg-[#0e1915] py-1.5">ขวาง <span id="vCross" class="font-bold text-amber-300">-1.72</span></div>
+              <div class="rounded-lg bg-[#0e1915] py-1.5"><span id="vTailLabel">ส่ง</span> <span id="vTail" class="font-bold text-emerald-300">1.03</span></div>
+              <div class="rounded-lg bg-[#0e1915] py-1.5">lift <span id="vLift" class="font-bold text-white">3.51</span></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -107,14 +148,13 @@
 
   <script>
     (() => {
-      const KEY = 'pangya_xlab_video_exact_v2';
+      const KEY = 'pangya_xlab_wheel_exact_v3';
       const DEFAULT_COEFFS = { dist: 0.82, offset: 76.6, lift: 0.75, aim: 0.33, height: 0.009 };
       const DEFAULT_STATE = {
         distance: 227.73,
         height: -3.65,
         wind: 2,
-        angle: 59.04,
-        windDir: 'left',
+        angle: 300.96, // 0° = ส่งตรง, 90° = ขวา, 180° = ต้านตรง, 270° = ซ้าย
         maxClub: 264,
         coeffs: { ...DEFAULT_COEFFS },
       };
@@ -124,7 +164,7 @@
         const n = Number(v);
         return Number.isFinite(n) ? n : fallback;
       };
-      const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+      const norm360 = (deg) => ((safeNum(deg, 0) % 360) + 360) % 360;
 
       const cloneDefault = () => ({
         ...DEFAULT_STATE,
@@ -145,8 +185,7 @@
             distance: safeNum(raw.distance, DEFAULT_STATE.distance),
             height: safeNum(raw.height, DEFAULT_STATE.height),
             wind: Math.max(0, safeNum(raw.wind, DEFAULT_STATE.wind)),
-            angle: clamp(safeNum(raw.angle, DEFAULT_STATE.angle), 0, 90),
-            windDir: raw.windDir === 'right' ? 'right' : 'left',
+            angle: norm360(raw.angle ?? DEFAULT_STATE.angle),
             maxClub: Math.max(1, safeNum(raw.maxClub, DEFAULT_STATE.maxClub)),
             coeffs,
           };
@@ -163,22 +202,25 @@
         const d = safeNum(state.distance, 0);
         const h = safeNum(state.height, 0);
         const w = Math.max(0, safeNum(state.wind, 0));
-        const a = clamp(safeNum(state.angle, 0), 0, 90);
+        const angle = norm360(state.angle);
         const maxC = Math.max(1, safeNum(state.maxClub, 264));
         const c = state.coeffs;
 
-        const rad = (a * Math.PI) / 180;
-        const cross = w * Math.sin(rad);
-        const tail = w * Math.cos(rad);
+        const rad = (angle * Math.PI) / 180;
+        const cross = w * Math.sin(rad); // +ขวา / -ซ้าย
+        const tail = w * Math.cos(rad);  // +ส่ง / -ต้าน
         const lift = (tail - h) * c.lift;
         const targetPower = d * c.dist + c.offset - lift;
         const ratio = targetPower / maxC;
         const aimDeg = Math.abs(cross) * c.aim * ratio * ratio * (Math.abs(h) * c.height + 1);
         const side = Math.abs(cross) < 0.005 || aimDeg < 0.005
           ? 'ตรง'
-          : (state.windDir === 'left' ? 'ขวา' : 'ซ้าย');
+          : (cross > 0 ? 'ซ้าย' : 'ขวา');
 
-        return { d, h, w, a, maxC, cross, tail, lift, targetPower, ratio, aimDeg, side };
+        const tailLabel = Math.abs(tail) < 0.05 ? 'ขวางล้วน' : (tail > 0 ? 'ลมส่ง' : 'ลมต้าน');
+        const crossLabel = Math.abs(cross) < 0.05 ? 'ตรง' : (cross > 0 ? 'พัดขวา' : 'พัดซ้าย');
+
+        return { d, h, w, angle, maxC, cross, tail, lift, targetPower, ratio, aimDeg, side, tailLabel, crossLabel };
       };
 
       const syncInputs = () => {
@@ -186,8 +228,7 @@
         $('inHeight').value = state.height;
         $('inWind').value = state.wind;
         $('inMaxClub').value = state.maxClub;
-        $('inAngle').value = state.angle;
-        $('inAngleRange').value = state.angle;
+        $('inAngle').value = Number(state.angle.toFixed(2));
         $('cDist').value = state.coeffs.dist;
         $('cOffset').value = state.coeffs.offset;
         $('cLift').value = state.coeffs.lift;
@@ -203,84 +244,90 @@
         $('outRatio').textContent = r.ratio.toFixed(3);
         $('outAim').textContent = `${r.aimDeg.toFixed(2)}°`;
         $('outAimSide').textContent = r.side;
+
+        $('windNeedle').style.transform = `rotate(${r.angle}deg)`;
+        $('dialDegText').textContent = `${Math.round(r.angle)}°`;
+        $('windSummary').textContent = `${r.tailLabel} • ${r.crossLabel}`;
         $('vCross').textContent = r.cross.toFixed(2);
         $('vTailLabel').textContent = r.tail < 0 ? 'ต้าน' : 'ส่ง';
         $('vTail').textContent = r.tail.toFixed(2);
         $('vLift').textContent = r.lift.toFixed(2);
-
-        const isLeft = state.windDir === 'left';
-        $('btnLeft').className = isLeft
-          ? 'rounded-lg px-3 py-1 text-xs font-bold bg-emerald-500 text-slate-950'
-          : 'rounded-lg px-3 py-1 text-xs font-bold text-emerald-200';
-        $('btnRight').className = !isLeft
-          ? 'rounded-lg px-3 py-1 text-xs font-bold bg-emerald-500 text-slate-950'
-          : 'rounded-lg px-3 py-1 text-xs font-bold text-emerald-200';
       };
 
-      const bindNum = (id, setter, fallback = 0) => {
+      const setAngle = (deg, syncBox = true) => {
+        state.angle = norm360(deg);
+        if (syncBox) $('inAngle').value = Number(state.angle.toFixed(2));
+        save();
+        render();
+      };
+
+      const dial = $('windDial');
+      let dragging = false;
+      const updateFromPointer = (e) => {
+        const rect = dial.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const deg = norm360((Math.atan2(e.clientX - cx, -(e.clientY - cy)) * 180) / Math.PI);
+        setAngle(deg, true);
+      };
+      dial.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        dial.setPointerCapture(e.pointerId);
+        updateFromPointer(e);
+      });
+      dial.addEventListener('pointermove', (e) => { if (dragging) updateFromPointer(e); });
+      dial.addEventListener('pointerup', () => { dragging = false; });
+      dial.addEventListener('pointercancel', () => { dragging = false; });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setAngle(Number(btn.dataset.angle), true));
+      });
+
+      const bindNum = (id, getter, setter, fallback = 0) => {
         $(id).addEventListener('input', (e) => {
           const raw = e.target.value.trim();
           if (raw === '' || raw === '-' || raw === '.') return;
           const v = Number(raw);
           if (!Number.isFinite(v)) return;
-          setter(v, fallback);
+          setter(v);
           save();
           render();
         });
         $(id).addEventListener('blur', (e) => {
           const v = safeNum(e.target.value, fallback);
-          setter(v, fallback);
-          e.target.value = state[id === 'inDistance' ? 'distance'
-            : id === 'inHeight' ? 'height'
-            : id === 'inWind' ? 'wind'
-            : id === 'inMaxClub' ? 'maxClub'
-            : id === 'cDist' ? 'coeffs.dist'
-            : id === 'cOffset' ? 'coeffs.offset'
-            : id === 'cLift' ? 'coeffs.lift'
-            : id === 'cAim' ? 'coeffs.aim'
-            : 'coeffs.height'] ?? v;
+          setter(v);
+          e.target.value = getter();
           save();
           render();
         });
       };
 
-      bindNum('inDistance', (v) => { state.distance = v; }, DEFAULT_STATE.distance);
-      bindNum('inHeight', (v) => { state.height = v; }, DEFAULT_STATE.height);
-      bindNum('inWind', (v) => { state.wind = Math.max(0, v); }, DEFAULT_STATE.wind);
-      bindNum('inMaxClub', (v) => { state.maxClub = Math.max(1, v); }, DEFAULT_STATE.maxClub);
+      bindNum('inDistance', () => state.distance, (v) => { state.distance = v; }, DEFAULT_STATE.distance);
+      bindNum('inHeight', () => state.height, (v) => { state.height = v; }, DEFAULT_STATE.height);
+      bindNum('inWind', () => state.wind, (v) => { state.wind = Math.max(0, v); }, DEFAULT_STATE.wind);
+      bindNum('inMaxClub', () => state.maxClub, (v) => { state.maxClub = Math.max(1, v); }, DEFAULT_STATE.maxClub);
 
       $('inAngle').addEventListener('input', (e) => {
         const raw = e.target.value.trim();
         if (raw === '' || raw === '.') return;
         const v = Number(raw);
         if (!Number.isFinite(v)) return;
-        state.angle = clamp(v, 0, 90);
-        $('inAngleRange').value = state.angle;
+        state.angle = norm360(v);
         save();
         render();
       });
       $('inAngle').addEventListener('blur', () => {
-        state.angle = clamp(safeNum($('inAngle').value, 0), 0, 90);
-        $('inAngle').value = state.angle;
-        $('inAngleRange').value = state.angle;
-        save();
-        render();
-      });
-      $('inAngleRange').addEventListener('input', () => {
-        state.angle = clamp(safeNum($('inAngleRange').value, 0), 0, 90);
-        $('inAngle').value = state.angle;
+        state.angle = norm360(safeNum($('inAngle').value, 0));
+        $('inAngle').value = Number(state.angle.toFixed(2));
         save();
         render();
       });
 
-      $('btnLeft').addEventListener('click', () => { state.windDir = 'left'; save(); render(); });
-      $('btnRight').addEventListener('click', () => { state.windDir = 'right'; save(); render(); });
-
-      bindNum('cDist', (v) => { state.coeffs.dist = v; }, DEFAULT_COEFFS.dist);
-      bindNum('cOffset', (v) => { state.coeffs.offset = v; }, DEFAULT_COEFFS.offset);
-      bindNum('cLift', (v) => { state.coeffs.lift = v; }, DEFAULT_COEFFS.lift);
-      bindNum('cAim', (v) => { state.coeffs.aim = v; }, DEFAULT_COEFFS.aim);
-      bindNum('cHeight', (v) => { state.coeffs.height = v; }, DEFAULT_COEFFS.height);
+      bindNum('cDist', () => state.coeffs.dist, (v) => { state.coeffs.dist = v; }, DEFAULT_COEFFS.dist);
+      bindNum('cOffset', () => state.coeffs.offset, (v) => { state.coeffs.offset = v; }, DEFAULT_COEFFS.offset);
+      bindNum('cLift', () => state.coeffs.lift, (v) => { state.coeffs.lift = v; }, DEFAULT_COEFFS.lift);
+      bindNum('cAim', () => state.coeffs.aim, (v) => { state.coeffs.aim = v; }, DEFAULT_COEFFS.aim);
+      bindNum('cHeight', () => state.coeffs.height, (v) => { state.coeffs.height = v; }, DEFAULT_COEFFS.height);
 
       $('btnResetCal').addEventListener('click', () => {
         state.coeffs = { ...DEFAULT_COEFFS };
@@ -310,7 +357,7 @@
 
       $('btnCopy').addEventListener('click', async () => {
         const r = compute();
-        const text = `[XLab] ${r.d}y | ธง ${r.h}m | ลม ${r.w}m ${r.a}° (${state.windDir === 'left' ? 'ซ้าย' : 'ขวา'}) -> ${r.targetPower.toFixed(1)}y (${r.ratio.toFixed(3)}) | เล็ง ${r.aimDeg.toFixed(2)}° ${r.side}`;
+        const text = `[XLab] ${r.d}y | ธง ${r.h}m | ลม ${r.w}m ${Math.round(r.angle)}° (${r.tailLabel}/${r.crossLabel}) -> ${r.targetPower.toFixed(1)}y (${r.ratio.toFixed(3)}) | เล็ง ${r.aimDeg.toFixed(2)}° ${r.side}`;
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(text);
